@@ -2,8 +2,7 @@
 
 A 3-day gym plan for Pyae and Moe, with a shared log of lifting weights and body weight that lives in a Google Sheet.
 
-- **Pyae** runs the 3-day program from the trainer (deadlift/chest, squat/back, glutes/shoulders), in kg.
-- **Moe** runs a 3-day full-body strength plan for women, based on the HawkFit 3-Day Strength Plan.
+- **Pyae and Moe** run the same 3-day muscle-building program (full body each day, built on the trainer's main lifts), each with their own start weights, in kg.
 - Both can log body weight; it shows at the top of the app with the change since the first weigh-in.
 
 ```
