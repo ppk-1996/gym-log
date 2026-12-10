@@ -166,7 +166,7 @@ p{margin:0}
       <div class="note">
         <h3>Picking the weight</h3>
         <ul>
-          <li>Pyae's "start" loads are the last weights from the trainer's sheet (Oct 2025). After a break, go a step lighter in week 1.</li>
+          <li>Pyae's "start" loads are the last weights in the trainer's progress sheet (week of Oct 20, 2025). If they feel too heavy after the break, drop a step for week 1.</li>
           <li>Moe's "start" loads are <span class="k">first-day guesses</span>. Treat week 1 as finding the right weight.</li>
           <li>Right weight: you finish the set and could have done about 2 more reps with clean form.</li>
           <li>Once you log a weight, the plan shows your last weight instead of the guess.</li>
@@ -178,6 +178,7 @@ p{margin:0}
           <li>When you hit the <span class="k">top of the rep range on every set</span>, go up next time: +2.5 kg on upper body, +5 kg on legs and hips. Your reps drop back down, then you climb again.</li>
           <li>Log reps too when you miss the target (e.g. "8, 7, 6") so you know to repeat the weight.</li>
           <li>Plank and side plank: log your best hold in seconds. Dead bug: log your best set in reps.</li>
+          <li><span class="k">Effort</span> is the trainer's 1–10 scale: 10 means you couldn't do one more rep, 7–8 means about 2–3 reps left.</li>
         </ul>
       </div>
       <div class="note">
@@ -206,36 +207,38 @@ p{margin:0}
 const P = {wife:"Moe",me:"Pyae"};
 const pcVar = {wife:"var(--p-wife)",me:"var(--p-me)"};
 const STRETCH = "Figure 4 glute stretch, seated toe reach, lat stretch, arm across chest, elbows overhead, pec stretch. Hold each one 30 s per side.";
-const WARM_TRAINER = "3 min on a cardio machine. Then Spider-Man lunges ×5 each side, banded overhead stretch ×12, banded round-the-worlds ×3 each side, banded pull-aparts ×12, side plank with top-leg lift 30 s each side.";
-const WARM_TRAINER_LEGS = "3 min on a cardio machine. Then leg swings ×12 each side, crossway leg swings ×12 each side, banded overhead stretch ×12, banded round-the-worlds ×3 each side, banded pull-aparts ×12, side plank with top-leg lift 30 s each side.";
+const STRETCH_D1 = "Figure 4 glute stretch, seated toe reach, arm across chest, elbows overhead, pec stretch. Hold each one 30 s per side.";
+const STRETCH_D3 = "Figure 4 glute stretch, seated toe reach, lat stretch, arm across chest, elbows overhead. Hold each one 30 s per side.";
+const WARM_TRAINER = "3 min on a cardio machine. Then Spider-Man lunges ×5 each side, banded overhead stretch ×12, banded round-the-worlds ×3 each side, banded pull-aparts ×12 (about 5 min, easy effort). Activation: abduction holds in a side plank, 1 × 30 s each side, then rest 30 s.";
+const WARM_TRAINER_LEGS = "3 min on a cardio machine. Then leg swings ×12 each side, crossway leg swings ×12 each side, banded overhead stretch ×12, banded round-the-worlds ×3 each side, banded pull-aparts ×12 (about 5 min, easy effort). Activation: abduction holds in a side plank, 1 × 30 s each side, then rest 30 s.";
 const WARM_MOE = "5 min easy cardio. Then 10 bodyweight squats, 10 glute bridges and 10 arm circles each way. Movement, not stretching.";
 // Per exercise: id, n name, s sets, r reps, rest, u unit logged, l start load, c cue.
 // bw = log reps only; t = log seconds only. Ids are new so old (lb) logs never show up as kg.
 const PLANS = {
  me:{len:"about 60 min", days:{
-  "1":{short:"Deadlift + Chest", title:"Day 1: Deadlift + Chest", sub:"Deadlift, bench, RDL, upper chest, core", warm:WARM_TRAINER, ex:[
-   {id:"p_deadlift",n:"Barbell deadlift",s:3,r:"6",rest:"2–3 min",u:"kg",l:"40 kg",c:"Grip tight, no straps. Bar over mid-foot, flat back, push the floor away. Stand tall at the top without leaning back."},
-   {id:"p_bench",n:"Barbell bench press",s:3,r:"8",rest:"2–3 min",u:"kg",l:"30 kg",c:"Shoulder blades pinched, feet planted. Lower to mid-chest and press up. Use a spotter or the safety arms once it gets heavy."},
-   {id:"p_rdl",n:"Barbell Romanian deadlift",s:3,r:"8",rest:"2 min",u:"kg",l:"30 kg",c:"Soft knees, push the hips back, slide the bar down the thighs to mid-shin. Feel it in the hamstrings; back stays flat."},
-   {id:"p_incline",n:"Dumbbell incline bench press",s:3,r:"8",rest:"90 s",u:"kg each hand",l:"10 kg each hand",c:"Bench at about 30°. Elbows about 45° from your body, press up over the upper chest."},
-   {id:"p_fly",n:"Dumbbell flyes",s:3,r:"12",rest:"90 s",u:"kg each hand",l:"5 kg each hand",c:"Slight bend in the elbows. Open wide until you feel a chest stretch, then squeeze back together."},
-   {id:"p_plank",n:"Plank",s:3,r:"30–60 s",rest:"90 s",u:"s",t:true,l:"30–60 s",c:"Elbows under shoulders, glutes squeezed, ribs down. End the set when your hips start to sag."}
+  "1":{short:"Deadlift + Chest", title:"Day 1: Deadlift + Chest", sub:"Deadlift, bench, RDL, upper chest, core", warm:WARM_TRAINER, cool:STRETCH_D1, ex:[
+   {id:"p_deadlift",n:"Barbell deadlift",s:3,r:"6",rest:"2–3 min",i:"7–8",u:"kg",l:"30 kg",c:"Grip tight, no straps. Bar over mid-foot, flat back, push the floor away. Stand tall at the top without leaning back."},
+   {id:"p_bench",n:"Barbell bench press",s:3,r:"6",rest:"2–3 min",i:"7–8",u:"kg",l:"25 kg",c:"Shoulder blades pinched, feet planted. Lower to mid-chest and press up. Use a spotter or the safety arms once it gets heavy."},
+   {id:"p_rdl",n:"Barbell Romanian deadlift",s:3,r:"8",rest:"2 min",i:"6–7",u:"kg",l:"20 kg",c:"Soft knees, push the hips back, slide the bar down the thighs to mid-shin. Feel it in the hamstrings; back stays flat."},
+   {id:"p_incline",n:"Dumbbell incline bench press",s:3,r:"8",rest:"90 s",i:"6–7",u:"kg each hand",l:"7 kg each hand",c:"Bench at about 30°. Elbows about 45° from your body, press up over the upper chest."},
+   {id:"p_fly",n:"Dumbbell flyes",s:3,r:"12",rest:"90 s",i:"5–6",u:"kg each hand",l:"2 kg each hand",c:"Slight bend in the elbows. Open wide until you feel a chest stretch, then squeeze back together."},
+   {id:"p_plank",n:"Plank",s:3,r:"30–60 s",rest:"90 s",i:"4–5",u:"s",t:true,l:"30 s",c:"Elbows under shoulders, glutes squeezed, ribs down. End the set when your hips start to sag."}
   ]},
-  "2":{short:"Squat + Back", title:"Day 2: Squat + Back", sub:"Squat, rows, split squat, pulldown, rear delts, quads", warm:WARM_TRAINER_LEGS, ex:[
+  "2":{short:"Squat + Back", title:"Day 2: Squat + Back", sub:"Squat, rows, split squat, pulldown, rear delts, quads", warm:WARM_TRAINER_LEGS, cool:STRETCH, ex:[
    {id:"p_squat",n:"Barbell back squat",s:3,r:"6",rest:"2–3 min",u:"kg",l:"30 kg",c:"Bar on the upper back, brace your core, sit down between your heels until thighs are about parallel. Knees follow the toes."},
    {id:"p_row",n:"Dumbbell single-arm bent-over row",s:3,r:"8 each",rest:"2–3 min",u:"kg",l:"12.5 kg",c:"Hand and knee on a bench, flat back. Pull the dumbbell to your hip, lower all the way down."},
-   {id:"p_split",n:"Split squat (bodyweight or dumbbells)",s:3,r:"6 each",rest:"2 min",u:"kg each hand",l:"6 kg each hand",c:"Long stance, drop the back knee straight down. Log 0 if you use bodyweight only."},
-   {id:"p_pulldown",n:"Cable lat pulldown",s:3,r:"8",rest:"90 s",u:"kg",l:"30 kg",c:"Hands just wider than shoulders. Pull to the upper chest, chest up, no leaning way back."},
-   {id:"p_revfly",n:"Machine reverse flyes",s:3,r:"12",rest:"90 s",u:"kg",l:"12.5 kg",c:"Face the pad, arms nearly straight. Sweep back until hands line up with shoulders, squeeze the shoulder blades."},
-   {id:"p_legext",n:"Leg extension",s:3,r:"12",rest:"90 s",u:"kg",l:"20 kg",c:"Knee lined up with the machine pivot. Squeeze at the top, lower slowly."}
+   {id:"p_split",n:"Dumbbell split squat",s:3,r:"6 each",rest:"2 min",u:"kg each hand",l:"5 kg each hand",c:"Trainer's note: hold a dumbbell in each hand. Long stance, drop the back knee straight down."},
+   {id:"p_pulldown",n:"Cable lat pulldown",s:3,r:"8",rest:"90 s",u:"kg",l:"29.6 kg",c:"Hands just wider than shoulders. Pull to the upper chest, chest up, no leaning way back."},
+   {id:"p_revfly",n:"Machine reverse flyes",s:3,r:"12",rest:"90 s",u:"kg",l:"12.4 kg",c:"Face the pad, arms nearly straight. Sweep back until hands line up with shoulders, squeeze the shoulder blades."},
+   {id:"p_legext",n:"Leg extension",s:3,r:"12",rest:"90 s",u:"kg",l:"23 kg",c:"Knee lined up with the machine pivot. Squeeze at the top, lower slowly."}
   ]},
-  "3":{short:"Glutes + Shoulders", title:"Day 3: Glutes + Shoulders", sub:"Hip thrust, shoulder press, shrugs, pull-over, hamstrings, obliques", warm:WARM_TRAINER, ex:[
-   {id:"p_hipthrust",n:"Barbell hip thrust (with pause)",s:3,r:"6",rest:"2–3 min",u:"kg",l:"35 kg",c:"Upper back on a bench, chin tucked. Drive through the heels and hold 1–2 s at the top with glutes squeezed."},
-   {id:"p_ohp",n:"Dumbbell seated military press",s:3,r:"8",rest:"2–3 min",u:"kg each hand",l:"7 kg each hand",c:"Back against the pad, ribs down. Press overhead, stop just short of locking the elbows."},
-   {id:"p_shrug",n:"Dumbbell shrugs (with pause)",s:3,r:"8",rest:"2 min",u:"kg each hand",l:"12.5 kg each hand",c:"Shrug straight up toward your ears, hold 1–2 s, lower slowly. No rolling."},
-   {id:"p_pullover",n:"Dumbbell pull-over",s:3,r:"8",rest:"90 s",u:"kg",l:"9 kg",c:"Lie on a bench holding one dumbbell over your chest with both hands. Lower it behind your head with slightly bent elbows, then pull it back over."},
-   {id:"p_legcurl",n:"Leg curl",s:3,r:"12",rest:"90 s",u:"kg",l:"15 kg",c:"Hips pressed into the pad. Curl up smoothly, lower over 2–3 seconds."},
-   {id:"p_woodchop",n:"Cable kneeling woodchop",s:3,r:"12 each side",rest:"90 s",u:"kg",l:"18 kg",c:"Kneel side-on to the cable. Pull from high to low across your body by turning your torso; arms stay long."}
+  "3":{short:"Glutes + Shoulders", title:"Day 3: Glutes + Shoulders", sub:"Hip thrust, shoulder press, shrugs, pull-over, hamstrings, obliques", warm:WARM_TRAINER, cool:STRETCH_D3, ex:[
+   {id:"p_hipthrust",n:"Barbell hip thrust (with pause)",s:3,r:"6",rest:"2–3 min",i:"7–8",u:"kg",l:"40 kg",c:"Tempo 1-1-1: 1 s up, hold 1 s at the top with glutes squeezed, 1 s down. Upper back on a bench, chin tucked, drive through the heels."},
+   {id:"p_ohp",n:"Dumbbell seated military press",s:3,r:"8",rest:"2–3 min",i:"7–8",u:"kg each hand",l:"8 kg each hand",c:"Back against the pad, ribs down. Press overhead, stop just short of locking the elbows."},
+   {id:"p_shrug",n:"Dumbbell shrugs (with pause)",s:3,r:"8",rest:"2 min",i:"6–7",u:"kg each hand",l:"12.5 kg each hand",c:"Tempo 1-1-1: 1 s up, hold 1 s at the top, 1 s down. Shrug straight up toward your ears, no rolling."},
+   {id:"p_pullover",n:"Dumbbell pull-over",s:3,r:"8",rest:"90 s",i:"5–6",u:"kg",l:"9 kg",c:"Tempo 2-2: 2 s down, 2 s up. Lie on a bench holding one dumbbell over your chest with both hands, lower it behind your head with slightly bent elbows, then pull it back over."},
+   {id:"p_legcurl",n:"Leg curl",s:3,r:"12",rest:"90 s",i:"4–5",u:"kg",l:"16.3 kg",c:"Hips pressed into the pad. Curl up smoothly, lower under control."},
+   {id:"p_woodchop",n:"Cable kneeling woodchop",s:3,r:"12 each side",rest:"90 s",i:"4–5",u:"kg",l:"18 kg",c:"Kneel side-on to the cable. Pull from high to low across your body by turning your torso; arms stay long."}
   ]}
  }},
  wife:{len:"about 45 min", days:{
@@ -400,7 +403,7 @@ function render(){
     const loadHtml=last?`<span class="load"><b>${esc(fmtW(last.w,e))}</b><span>last · ${fmtDate(last.ts)}</span></span>`
                       :`<span class="load"><b>${esc(e.l)}</b><span>start</span></span>`;
     return `<div class="ex"><div class="name">${esc(e.n)}</div><div class="rx">${e.s} × ${esc(e.r)}</div>
-      <div class="row">${loadHtml}<span class="rest">rest ${e.rest}</span><span class="sets">${sets}</span></div>
+      <div class="row">${loadHtml}<span class="rest">rest ${e.rest}${e.i?` · effort ${e.i}/10`:""}</span><span class="sets">${sets}</span></div>
       ${logParts(e,list)}
       <p class="cue">${esc(e.c)}</p></div>`}).join("");
   document.getElementById("day").innerHTML=`
@@ -408,7 +411,7 @@ function render(){
       <span class="meta">${esc(D.sub)}</span></div>
     <div class="block"><div class="lbl"><span class="eyebrow">Warm-up · 5–8 min</span></div><div class="ex"><p class="cue" style="color:var(--ink)">${esc(D.warm)}</p></div></div>
     <div class="block" style="--pc:${pcVar[person]}"><div class="lbl"><span class="eyebrow">Strength · in this order</span><button class="linkbtn" id="reset">Clear ticks</button></div>${rows}</div>
-    <div class="block"><div class="lbl"><span class="eyebrow">Cool-down stretch · 5 min</span></div><div class="ex"><p class="cue" style="color:var(--ink)">${esc(STRETCH)}</p></div></div>`;
+    <div class="block"><div class="lbl"><span class="eyebrow">Cool-down stretch · 5 min</span></div><div class="ex"><p class="cue" style="color:var(--ink)">${esc(D.cool||STRETCH)}</p></div></div>`;
   renderProgress();
   wire();
 }
