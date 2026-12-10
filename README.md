@@ -6,7 +6,7 @@ A 3-day gym plan for Pyae and Moe, with a shared log of lifting weights and body
 - Both can log body weight; it shows at the top of the app with the change since the first weigh-in.
 - **Live mode:** tap **Start workout** for a guided session: warm-up, every set with weight and reps, a rest timer (sound and vibration), a quote while you rest, a suggested weight from last time, and a summary at the end. Pick both of you to alternate turns on one phone.
 - **Scoreboard:** points, levels and badges for showing up and beating your *own* records (estimated 1-rep max, so more reps at the same weight counts). The head-to-head compares progress, like strength gain in % and streaks, never raw kilos.
-- **Works offline:** the last logbook is kept on the phone, and logs saved without signal sync the next time the app can reach the Sheet.
+- **Instant and offline-friendly:** saves and deletes show on screen straight away and sync to the Sheet in the background (a small "syncing" tag shows until they land). The last logbook is kept on the phone, so the app opens instantly and works without signal; changes made offline sync when you're back online.
 
 ```
 index.html          the app (plan, logging, progress)

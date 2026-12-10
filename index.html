@@ -115,6 +115,7 @@ p{margin:0}
 .hist .wt{font-weight:600;flex:1;min-width:0}
 .hist .rp{color:var(--muted)}
 .status{font-size:.8rem;color:var(--muted)}
+.sync{font-size:.72rem;color:var(--muted);background:var(--chip);border-radius:999px;padding:1px 8px}
 .chg{font-size:.78rem;font-weight:600;color:var(--muted);background:var(--chip);border-radius:999px;padding:2px 10px;font-variant-numeric:tabular-nums}
 .bwnow{font-family:var(--display);font-size:1.6rem;font-weight:700;color:var(--pc);font-variant-numeric:tabular-nums}
 
@@ -363,12 +364,18 @@ const oneNum=e=>e.bw||e.t; // logged as a single count, no weight
 /* ---- shared logbook (Google Sheet via Apps Script) ---- */
 const API_URL=((window.FAMILY_LIFT_CONFIG||{}).apiUrl||"").trim();
 let pin=store.get("fl-pin",""), pinErr="";
-// Logs that couldn't reach the Sheet (no signal at the gym) wait in the queue and sync later.
-// The last logbook download is kept on the phone too, so the app works offline.
-let queue=store.get("fl-queue",[]);
-let logs=(pin?store.get("fl-cache",[]):[]).concat(queue).filter(l=>typeof l.w==="number"&&P[l.p]&&exFor(l.p,l.ex)).sort((a,b)=>b.ts-a.ts);
+// Optimistic saving: every add or delete shows on screen at once and goes into an
+// outbox kept on this phone. A background sync sends the outbox to the Sheet in
+// order, so the app never waits on the network (and works with no signal).
+// The last logbook download is kept on the phone too, so the app opens instantly.
+let outbox=store.get("fl-outbox",[]);       // [{op:"add",tmp,entry,ts} | {op:"del",id} | {op:"del",tmp}]
+const idMap={};                              // temporary id -> id from the Sheet
+const deletedIds=new Set();                  // deleted on this phone, so a download can't bring them back
+let syncing=false, offline=false, retryTimer=null;
+const pendingFromOutbox=()=>outbox.filter(o=>o.op==="add").map(o=>Object.assign({},o.entry,{id:o.tmp,ts:o.ts,pending:true}));
+let logs=(pin?store.get("fl-cache",[]):[]).concat(pendingFromOutbox()).filter(l=>typeof l.w==="number"&&P[l.p]&&exFor(l.p,l.ex)).sort((a,b)=>b.ts-a.ts);
 let dbState="loading"; // noconfig | nopin | loading | ready | stale | error
-let openForm=null, openHist={}, formVals={}, saving=false, formErr="", armDelete=null, pending=false;
+let openForm=null, openHist={}, formVals={}, formErr="", armDelete=null, pending=false;
 
 async function api(action,extra){
   const res=await fetch(API_URL,{method:"POST",redirect:"follow",
@@ -380,47 +387,99 @@ async function api(action,extra){
   return j;
 }
 const keepCache=()=>store.set("fl-cache",logs.filter(x=>!x.pending));
+const keepOutbox=()=>store.set("fl-outbox",outbox);
 function addLocal(l){logs=[l].concat(logs.filter(x=>x.id!==l.id)).sort((a,b)=>b.ts-a.ts);if(!l.pending)keepCache()}
-async function saveEntry(entry){ // entry: {p,d,ex,exName,unit,w,reps}
-  try{const j=await api("add",{entry});addLocal(j.entry);return j.entry}
-  catch(err){
-    if(err.code==="wrong_pin"||err.code==="bad_weight"||err.code==="missing_fields")throw err;
-    const pend=Object.assign({},entry,{id:"pending-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),ts:Date.now(),pending:true});
-    queue.push(pend);store.set("fl-queue",queue);addLocal(pend);return pend;
-  }
+function toast(html,cls){
+  const t=document.createElement("div");t.className="toast "+(cls||"");t.setAttribute("role","status");t.innerHTML=html;
+  document.body.appendChild(t);setTimeout(()=>t.classList.add("out"),2600);setTimeout(()=>t.remove(),3200);
 }
-async function flushQueue(){
-  if(!queue.length)return;
-  const left=[];
-  for(const q of queue){
-    try{const {id,ts,pending,...entry}=q;const j=await api("add",{entry});logs=logs.filter(l=>l.id!==q.id);addLocal(j.entry)}
-    catch(e){if(e.code==="wrong_pin")throw e;left.push(q)}
-  }
-  queue=left;store.set("fl-queue",queue);
+
+// Save a log. Returns the local entry straight away; the Sheet catches up in the background.
+function saveEntry(entry){ // entry: {p,d,ex,exName,unit,w,reps}
+  const w=Number(entry.w);
+  if(!(w>=0)||w>2000)throw Object.assign(new Error("bad_weight"),{code:"bad_weight"}); // same rule as the Sheet
+  const tmp="tmp-"+Date.now()+"-"+Math.random().toString(36).slice(2,7), ts=Date.now();
+  const clean={p:entry.p,d:String(entry.d||""),ex:entry.ex,exName:entry.exName||"",unit:entry.unit||"",w,reps:entry.reps||""};
+  outbox.push({op:"add",tmp,entry:clean,ts});keepOutbox();
+  const local=Object.assign({},clean,{id:tmp,ts,pending:true});
+  addLocal(local);sync();
+  return local;
 }
+// Delete a log at once; tell the Sheet in the background.
+function deleteEntry(id){
+  id=idMap[id]||id;
+  const gone=logs.find(l=>l.id===id);
+  logs=logs.filter(l=>l.id!==id);deletedIds.add(id);keepCache();
+  if(id.startsWith("tmp-")){
+    const i=outbox.findIndex(o=>o.op==="add"&&o.tmp===id);
+    if(i>0||(i===0&&!syncing))outbox.splice(i,1);   // not sent yet: just drop it
+    else outbox.push({op:"del",tmp:id});           // being sent right now: delete it once it lands
+  }else outbox.push({op:"del",id});
+  keepOutbox();sync();
+  return gone;
+}
+async function sync(){
+  if(syncing||!outbox.length||!pin||!API_URL)return;
+  syncing=true;clearTimeout(retryTimer);
+  let changed=false;
+  while(outbox.length&&pin){
+    const o=outbox[0];
+    try{
+      if(o.op==="add"){
+        const j=await api("add",{entry:o.entry});
+        idMap[o.tmp]=j.entry.id;
+        const real=Object.assign({},j.entry,{confirmedAt:Date.now()});
+        if(logs.some(l=>l.id===o.tmp)){logs=logs.map(l=>l.id===o.tmp?real:l);keepCache()}
+        else deletedIds.add(real.id);
+      }else{
+        const id=o.id||idMap[o.tmp];
+        if(id)await api("delete",{id});
+      }
+      outbox.shift();keepOutbox();changed=true;
+      if(offline){offline=false;changed=true}
+    }catch(err){
+      const c=err&&err.code;
+      if(c==="wrong_pin"){forgetPin("Enter the family PIN again.");changed=true;break}
+      if(c==="network"||err instanceof TypeError){ // no signal: keep everything, try again soon
+        offline=true;changed=true;retryTimer=setTimeout(sync,30000);break;
+      }
+      // The Sheet refused this one (bad data): drop it so the rest can sync.
+      outbox.shift();keepOutbox();changed=true;
+      if(o.op==="add"){logs=logs.filter(l=>l.id!==o.tmp);toast(`Couldn't save ${esc(o.entry.exName||"a log")}: ${esc(c||"error")}. It was removed.`,"warn")}
+    }
+  }
+  syncing=false;
+  if(changed)safeRender();
+}
+window.addEventListener("online",()=>{offline=false;sync()});
 function forgetPin(msg){pin="";store.set("fl-pin","");store.set("fl-cache",[]);logs=logs.filter(l=>l.pending);pinErr=msg||"";dbState="nopin";openForm=null}
 let loadSeq=0;
 async function loadLogs(){
   if(!API_URL){dbState="noconfig";safeRender();return}
   if(!pin){dbState="nopin";safeRender();return}
-  const seq=++loadSeq;
-  if(dbState!=="ready"&&dbState!=="stale"){dbState="loading";safeRender()}
+  const seq=++loadSeq, started=Date.now();
+  if(dbState!=="ready"&&dbState!=="stale"){dbState=logs.length?"ready":"loading";safeRender()}
+  sync();
   try{
-    await flushQueue();
     const j=await api("list");
     if(seq!==loadSeq)return;
-    const fresh=(j.logs||[]).filter(l=>typeof l.w==="number"&&P[l.p]&&exFor(l.p,l.ex));
-    store.set("fl-cache",fresh);
-    logs=fresh.concat(queue).sort((a,b)=>b.ts-a.ts);
-    dbState="ready";
+    const fresh=(j.logs||[]).filter(l=>typeof l.w==="number"&&P[l.p]&&exFor(l.p,l.ex)&&!deletedIds.has(l.id));
+    // Keep what this phone knows that the download can't: logs still syncing, and logs
+    // that reached the Sheet after the download started.
+    const ids=new Set(fresh.map(l=>l.id));
+    const keep=logs.filter(l=>!ids.has(l.id)&&(l.pending||(l.confirmedAt&&l.confirmedAt>=started)));
+    logs=fresh.concat(keep).sort((a,b)=>b.ts-a.ts);
+    keepCache();
+    dbState="ready";offline=false;
   }catch(e){
     if(seq!==loadSeq)return;
     if(e.code==="wrong_pin")forgetPin("That PIN didn't work. Try again.");
-    else dbState=logs.length?"stale":"error";
+    else{dbState=logs.length?"stale":"error";offline=true}
   }
   safeRender();
 }
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&pin&&API_URL)loadLogs()});
+const unsynced=()=>outbox.length;
 
 function entriesFor(p,exId){ // newest first
   return logs.filter(l=>l.p===p&&l.ex===exId);
@@ -443,9 +502,9 @@ document.addEventListener("focusout",()=>setTimeout(()=>{if(pending){const a=doc
 function statusLine(){
   if(dbState==="noconfig")return "Logbook not connected yet: add your Apps Script URL to config.js.";
   if(dbState==="loading")return "Loading logbook…";
-  if(dbState==="stale")return `Offline: showing the logbook saved on this phone.${queue.length?` ${queue.length} new log${queue.length>1?"s":""} will sync when you're back online.`:""}`;
+  const n=unsynced(), changes=`${n} change${n>1?"s":""}`;
+  if(dbState==="stale"||(offline&&n))return `Offline: showing the logbook saved on this phone.${n?` ${changes} will sync when you're back online.`:""}`;
   if(dbState==="error")return "Couldn't reach the logbook. Check your connection and tap Retry.";
-  if(queue.length)return `${queue.length} log${queue.length>1?"s":""} saved on this phone, waiting to sync.`;
   return "";
 }
 function statusHtml(){
@@ -456,7 +515,7 @@ function statusHtml(){
     </form>`;
   const st=statusLine();
   if(!st)return "";
-  return `<span class="status" style="flex-basis:100%">${esc(st)}${dbState==="error"||dbState==="stale"||queue.length?` <button class="linkbtn" id="retry">Retry</button>`:""}</span>`;
+  return `<span class="status" style="flex-basis:100%">${esc(st)}${dbState==="error"||dbState==="stale"||offline?` <button class="linkbtn" id="retry">Retry</button>`:""}</span>`;
 }
 
 // Log button, form and history for one exercise (or body weight)
@@ -469,11 +528,11 @@ function logParts(e,list){
   if(oneNum(e))inputs+=`<label for="r-${e.id}">${e.bw?"Reps (best set)":"Seconds (best set)"}<input id="r-${e.id}" name="r" type="number" inputmode="numeric" min="0" required value="${esc(fv.r)}" placeholder="${last?last.w:esc(e.r)}"></label>`;
   else if(!e.body)inputs+=`<label for="r-${e.id}">Reps done (optional)<input id="r-${e.id}" name="r" type="text" value="${esc(fv.r)}" placeholder="e.g. 8, 8, 7"></label>`;
   const form=isOpen?`<form class="logform" data-form="${e.id}">${inputs}
-      <button class="btn primary" type="submit" ${saving?"disabled":""}>${saving?"Saving…":"Save"}</button>
+      <button class="btn primary" type="submit">Save</button>
       <button class="btn" type="button" data-cancel="1">Cancel</button>
       ${formErr?`<span class="formmsg" role="alert">${esc(formErr)}</span>`:""}
     </form>`:"";
-  const hist=histOpen&&list.length?`<ul class="hist">${list.slice(0,8).map(l=>`<li><span class="dt">${fmtDate(l.ts)}</span><span class="wt">${esc(fmtW(l.w,e))}</span>${l.reps&&!oneNum(e)?`<span class="rp">${esc(l.reps)}</span>`:""}${canLog&&!l.pending?`<button class="linkbtn" data-del="${l.id}">${armDelete===l.id?"Tap again to delete":"Delete"}</button>`:""}</li>`).join("")}</ul>`:"";
+  const hist=histOpen&&list.length?`<ul class="hist">${list.slice(0,8).map(l=>`<li><span class="dt">${fmtDate(l.ts)}</span><span class="wt">${esc(fmtW(l.w,e))}</span>${l.reps&&!oneNum(e)?`<span class="rp">${esc(l.reps)}</span>`:""}${l.pending?`<span class="sync" title="${offline?"Saved on this phone, not synced yet":"Syncing"}">${offline?"on phone":"syncing"}</span>`:""}${canLog?`<button class="linkbtn" data-del="${l.id}">${armDelete===l.id?"Tap again to delete":"Delete"}</button>`:""}</li>`).join("")}</ul>`:"";
   const gain=gainHtml(e,list);
   const what=e.body?"body weight":e.bw?"reps":e.t?"time":"weight";
   const logrow=(canLog&&!isOpen)||list.length||gain?`<div class="logrow">
@@ -547,37 +606,29 @@ function wire(){
   document.getElementById("reset").onclick=()=>{Object.keys(done).forEach(k=>{if(k.startsWith(`${person}-${day}-`))delete done[k]});store.set("fl-done",done);render()};
   document.querySelectorAll("[data-log]").forEach(b=>b.onclick=()=>{openForm=b.dataset.log;formErr="";delete formVals[openForm];render();const f=document.querySelector(`form[data-form="${openForm}"] input`);if(f)f.focus()});
   document.querySelectorAll("[data-hist]").forEach(b=>b.onclick=()=>{const k=b.dataset.hist;openHist[k]=!openHist[k];armDelete=null;render()});
-  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
     const id=b.dataset.del;
     if(armDelete!==id){armDelete=id;render();return}
-    armDelete=null;
-    try{await api("delete",{id});logs=logs.filter(l=>l.id!==id);keepCache()}
-    catch(e){if(e.code==="wrong_pin")forgetPin("Enter the family PIN again.");else{dbState="stale"}}
-    render();
+    armDelete=null;deleteEntry(id);render();
   });
   document.querySelectorAll("form.logform").forEach(f=>{
     const exId=f.dataset.form;
     f.oninput=()=>{formVals[exId]={w:f.w?f.w.value:"",r:f.r?f.r.value:""}};
     f.querySelector("[data-cancel]").onclick=()=>{openForm=null;formErr="";delete formVals[exId];render()};
-    f.onsubmit=async ev=>{
-      ev.preventDefault(); if(saving)return;
+    f.onsubmit=ev=>{
+      ev.preventDefault();
       const e=exFor(person,exId);
       const w=parseFloat(oneNum(e)?f.r.value:f.w.value);
       if(!(w>=0)){formErr=e.bw?"Enter how many reps you did.":e.t?"Enter how many seconds you held.":e.body?"Enter your body weight.":"Enter the weight you used.";render();return}
       const doc={p:person,d:e.body?"":day,ex:exId,w,ts:Date.now()};
       if(!oneNum(e)&&!e.body&&f.r.value.trim())doc.reps=f.r.value.trim().slice(0,40);
-      saving=true;formErr="";render();
+      formErr="";
       try{
-        const saved=await saveEntry(Object.assign({},doc,{exName:e.n,unit:e.u}));
+        const saved=saveEntry(Object.assign({},doc,{exName:e.n,unit:e.u}));
         openForm=null;delete formVals[exId];
-        if(GAME.isPR(saved))setTimeout(()=>{const t=document.createElement("div");t.className="toast pr";t.setAttribute("role","status");t.innerHTML=`<b>New PR!</b> ${esc(e.n)} <span>+50 XP</span>`;document.body.appendChild(t);setTimeout(()=>t.remove(),3000)},50);
-      }catch(err){
-        const c=err&&err.code;
-        if(c==="wrong_pin"){forgetPin("Enter the family PIN again.");formErr=""}
-        else if(c==="bad_weight")formErr="That number looks wrong. Check it and try again.";
-        else formErr="Couldn't save. Check your connection and tap Save again.";
-      }
-      saving=false;render();
+        if(GAME.isPR(saved))toast(`<b>New PR!</b> ${esc(e.n)} <span>+50 XP</span>`,"pr");
+      }catch(err){formErr="That number looks wrong. Check it and try again."}
+      render();
     };
   });
 }

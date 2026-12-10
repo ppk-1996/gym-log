@@ -6,7 +6,8 @@
  * selected it alternates turns on one phone: one lifts while the other rests.
  *
  * Each finished exercise is saved as one log row per person (top weight,
- * reps per set), the same shape as a manual log. The workout in progress is
+ * reps per set), the same shape as a manual log. Saves are optimistic: the
+ * app moves on at once and the Sheet catches up in the background. The workout in progress is
  * kept on this phone, so a reload or a locked screen doesn't lose it.
  *
  * Uses globals from index.html and GAME from js/game.js.
@@ -47,7 +48,7 @@ const LIVE = (() => {
   ];
   const KEY = "fl-live";
   let L = store.get(KEY, null);        // the workout in progress
-  let tick = null, wake = null, audio = null, lastQuote = -1, quote = "", busy = false;
+  let tick = null, wake = null, audio = null, lastQuote = -1, quote = "";
   let started = {};                    // stats at the start, for the summary
 
   const save = () => store.set(KEY, L);
@@ -112,10 +113,6 @@ const LIVE = (() => {
   document.addEventListener("visibilitychange", () => { if (L && document.visibilityState === "visible") { keepAwake(); draw(); } });
 
   // ---- celebrations ----
-  function toast(html, cls) {
-    const t = document.createElement("div"); t.className = "toast " + (cls || ""); t.setAttribute("role", "status"); t.innerHTML = html;
-    document.body.appendChild(t); setTimeout(() => t.classList.add("out"), 2600); setTimeout(() => t.remove(), 3200);
-  }
   function confetti() {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const box = document.createElement("div"); box.className = "confetti"; box.setAttribute("aria-hidden", "true");
@@ -153,9 +150,9 @@ const LIVE = (() => {
     try { wake && wake.release(); } catch (e) {} wake = null;
     L = null; store.set(KEY, null); render();
   }
-  async function finishEarly() {
+  function finishEarly() {
     if (!confirm("End this workout? Exercises you finished are already saved.")) return;
-    await saveExercise(true);
+    saveExercise();
     L.stage = "done"; L.endedAt = now(); save(); draw();
   }
 
@@ -179,16 +176,16 @@ const LIVE = (() => {
     setsOf(p, e.id).splice(set, 1); L.rest[p] = 0;
     save(); draw();
   }
-  async function nextExercise() {
-    await saveExercise(false);
+  function nextExercise() {
+    saveExercise();
     L.ex++; L.turn = 0;
     if (L.ex >= exList().length) { L.stage = "done"; L.endedAt = now(); }
     save(); draw();
   }
   // Save the current exercise: one log row per person who did at least one set.
-  async function saveExercise(partial) {
+  // Saving is optimistic (see saveEntry), so the next exercise shows at once.
+  function saveExercise() {
     const e = exList()[L.ex]; if (!e || L.stage !== "lift") return;
-    busy = true; draw();
     for (const p of L.people) {
       const key = p + ":" + e.id;
       const sets = setsOf(p, e.id).filter(Boolean);
@@ -198,20 +195,19 @@ const LIVE = (() => {
       const same = sets.every(s => s.w === sets[0].w);
       const reps = one ? sets.map(s => s.r).join(", ") : same ? sets.map(s => s.r).join(", ") : sets.map(s => `${s.r}×${fmt(s.w)}`).join(", ");
       try {
-        const saved = await saveEntry({ p, d: L.day, ex: e.id, exName: e.n, unit: e.u, w, reps });
+        const saved = saveEntry({ p, d: L.day, ex: e.id, exName: e.n, unit: e.u, w, reps });
         L.saved[key] = true;
         const pr = GAME.isPR(saved);
         const vol = one ? 0 : sets.reduce((a, s) => a + s.w * s.r * (eachHand(e) ? 2 : 1), 0);
         const R = L.results[p] = L.results[p] || { ex: 0, sets: 0, vol: 0, prs: [] };
         R.ex++; R.sets += sets.length; R.vol += vol;
         if (pr) { R.prs.push(e.n); confetti(); toast(`<b>New PR!</b> ${esc(P[p])} · ${esc(e.n)} <span>+50 XP</span>`, "pr"); }
-        else toast(`Saved · ${esc(P[p])} · ${esc(e.n)}${saved.pending ? " (will sync when online)" : ""}`);
+        else toast(`Saved · ${esc(P[p])} · ${esc(e.n)}`);
       } catch (err) {
-        toast(err && err.code === "wrong_pin" ? "Enter the family PIN again, then retry." : "Couldn't save that exercise. Check the numbers.", "warn");
+        toast(`Couldn't save ${esc(e.n)} for ${esc(P[p])}: check the numbers.`, "warn");
       }
     }
-    busy = false;
-    if (partial) save();
+    save();
   }
 
   // ---- drawing ----
@@ -242,8 +238,6 @@ const LIVE = (() => {
         <h2>Warm-up</h2><p class="lv-cue">${esc(D.warm)}</p>
         <div class="lv-quote">“${esc(quote || (pickQuote(), quote))}”</div>
         <button class="bigbtn" data-a="lift">Warm-up done · start lifting</button>`;
-    } else if (L.stage === "lift" && L.turn >= turnInfo().total) {
-      h = `${header(`Exercise ${L.ex + 1} of ${exList().length}`)}<p class="lv-cue">Saving ${esc(exList()[L.ex].n)}…</p>`;
     } else if (L.stage === "lift") {
       const { e, p, set } = turnInfo();
       const restLeft = Math.ceil(((L.rest[p] || 0) - now()) / 1000);
@@ -273,7 +267,7 @@ const LIVE = (() => {
               <button class="sbtn" data-a="w-" aria-label="Less weight">−</button><input id="lv-w" type="number" inputmode="decimal" step="0.5" min="0" value="${fmt(pl.w)}" aria-label="Weight, ${esc(e.u)}"><button class="sbtn" data-a="w+" aria-label="More weight">+</button></div>`}
             <div class="stepper"><span class="eyebrow">${e.t ? "Seconds" : "Reps"}</span>
               <button class="sbtn" data-a="r-" aria-label="Fewer">−</button><input id="lv-r" type="number" inputmode="numeric" min="0" value="${pl.r}" aria-label="${e.t ? "Seconds" : "Reps"}"><button class="sbtn" data-a="r+" aria-label="More">+</button></div>
-            <button class="bigbtn" data-a="done" ${busy ? "disabled" : ""}>${busy ? "Saving…" : "Done · set " + (set + 1)}</button>
+            <button class="bigbtn" data-a="done">Done · set ${set + 1}</button>
             <details class="lv-how"><summary>How to do it</summary><p>${esc(e.c)}</p></details>
             <div class="lv-links">${L.turn > 0 ? `<button class="linkbtn" data-a="undo">Undo last set</button>` : ""}<button class="linkbtn" data-a="skipex">Skip exercise</button></div>
           </div>`;
@@ -311,7 +305,7 @@ const LIVE = (() => {
   }
   function bump(id, d) { const i = overlay().querySelector(id); if (!i) return; const v = Math.max(0, (parseFloat(i.value) || 0) + d); i.value = fmt(v); }
   function wireLive(root) {
-    root.querySelectorAll("[data-a]").forEach(b => b.onclick = async () => {
+    root.querySelectorAll("[data-a]").forEach(b => b.onclick = () => {
       const a = b.dataset.a;
       if (a === "begin") {
         const chosen = [...root.querySelectorAll(".lv-who input:checked")].map(i => i.value);
