@@ -1,6 +1,10 @@
 # Family Lift
 
-A 3-day gym plan for Moe, Pyae and Htet, with a shared weight log that lives in a Google Sheet.
+A 3-day gym plan for Pyae and Moe, with a shared log of lifting weights and body weight that lives in a Google Sheet.
+
+- **Pyae** runs the 3-day program from the trainer (deadlift/chest, squat/back, glutes/shoulders), in kg.
+- **Moe** runs a 3-day full-body strength plan for women, based on the HawkFit 3-Day Strength Plan.
+- Both can log body weight; it shows at the top of the app with the change since the first weigh-in.
 
 ```
 index.html          the app (plan, logging, progress)
@@ -77,3 +81,5 @@ npx vercel deploy --prod
 - **Changing the PIN:** edit `FAMILY_PIN`, then redeploy as above. Each phone will ask for the new PIN.
 - **Fixing a wrong entry:** delete it from History in the app, or edit or delete the row in the Sheet. Keep the `id` and `timestamp` columns as they are.
 - **Changing names:** they're in `index.html` (`const P = ...`) and in `Code.gs` (`const PEOPLE = ...`). Keep both the same.
+- **Changing exercises:** edit `PLANS` in `index.html`. Give a new exercise a new `id`; reusing an old id would mix its old log into the new exercise.
+- **Old logs:** rows from the earlier plan (in lb, and Htet's rows) stay in the Sheet, but the app no longer shows them.

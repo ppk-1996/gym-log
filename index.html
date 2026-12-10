@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Three-Day Family Lift</title>
+<title>Family Lift</title>
 <meta name="theme-color" content="#EDF0F3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F151B" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,11 +13,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* Layout: one phone-first column, sticky control bar (lifter + day), exercise rows like a gym card, logbook under each lift */
+/* Layout: one phone-first column, sticky control bar (lifter + day), body-weight card, exercise rows like a gym card, logbook under each lift */
 :root{
   --bg:#EDF0F3; --surface:#FFFFFF; --ink:#16202A; --muted:#5A6977; --line:#D5DBE1;
   --accent:#C8402A; --accent-ink:#FFFFFF; --good:#1F7A45; --good-bg:#DDF0E4;
-  --p-wife:#2A64CC; --p-me:#A87A0C; --p-bro:#23844C;
+  --p-wife:#2A64CC; --p-me:#A87A0C;
   --chip:#E3E8ED;
   --display:"Barlow Condensed","Arial Narrow",Impact,sans-serif;
   --body:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -25,11 +25,11 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0F151B; --surface:#18212A; --ink:#E5EAEF; --muted:#93A2B0; --line:#2A3641;
   --accent:#EE6A50; --accent-ink:#1A0D09; --good:#6FD39A; --good-bg:#173226;
-  --p-wife:#79A6F4; --p-me:#E2B94A; --p-bro:#5FC98C; --chip:#22303B; color-scheme:dark}}
+  --p-wife:#79A6F4; --p-me:#E2B94A; --chip:#22303B; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0F151B; --surface:#18212A; --ink:#E5EAEF; --muted:#93A2B0; --line:#2A3641;
   --accent:#EE6A50; --accent-ink:#1A0D09; --good:#6FD39A; --good-bg:#173226;
-  --p-wife:#79A6F4; --p-me:#E2B94A; --p-bro:#5FC98C; --chip:#22303B; color-scheme:dark}
+  --p-wife:#79A6F4; --p-me:#E2B94A; --chip:#22303B; color-scheme:dark}
 
 *{box-sizing:border-box}
 :root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -55,6 +55,7 @@ p{margin:0}
 .bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px;
   display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--line)}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg.people{grid-template-columns:repeat(2,1fr)}
 .seg button{font:inherit;cursor:pointer;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);
   border-radius:10px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:0;min-width:0}
 .seg button .big{font-family:var(--display);font-size:1.25rem;font-weight:700;line-height:1.1}
@@ -114,6 +115,8 @@ p{margin:0}
 .hist .wt{font-weight:600;flex:1;min-width:0}
 .hist .rp{color:var(--muted)}
 .status{font-size:.8rem;color:var(--muted)}
+.chg{font-size:.78rem;font-weight:600;color:var(--muted);background:var(--chip);border-radius:999px;padding:2px 10px;font-variant-numeric:tabular-nums}
+.bwnow{font-family:var(--display);font-size:1.6rem;font-weight:700;color:var(--pc);font-variant-numeric:tabular-nums}
 
 /* progress */
 .ptable-wrap{overflow-x:auto}
@@ -136,28 +139,22 @@ p{margin:0}
 <body>
 <div class="wrap">
   <header style="display:flex;flex-direction:column;gap:10px">
-    <span class="eyebrow">3 days a week · full body · about 60 min</span>
-    <h1>Three-Day Family Lift</h1>
-    <p class="lede">One plan for all three of you. Everyone does the same exercises in the same order; only the weights change. Pick your name, then tap <b>+ Log weight</b> after each exercise so next week you know where to start.</p>
+    <span class="eyebrow">3 days a week · Tue, Thu, Sat</span>
+    <h1>Family Lift</h1>
+    <p class="lede">Two plans, one logbook. Pyae runs the trainer's program; Moe runs a full-body strength plan for women. Pick your name, weigh in once a week, and tap <b>+ Log weight</b> after each exercise so next time you know where to start.</p>
   </header>
 
   <div class="bar">
-    <div class="seg people" role="group" aria-label="Who is lifting">
-      <button id="p-wife" data-p="wife" style="--pc:var(--p-wife)"><span class="big">110 lb</span><span class="sm">Moe</span></button>
-      <button id="p-me" data-p="me" style="--pc:var(--p-me)"><span class="big">130 lb</span><span class="sm">Pyae</span></button>
-      <button id="p-bro" data-p="bro" style="--pc:var(--p-bro)"><span class="big">210 lb</span><span class="sm">Htet</span></button>
-    </div>
-    <div class="seg days" role="group" aria-label="Workout day">
-      <button id="d-A" data-d="A"><span class="big">Day A</span><span class="sm">Press + Pull</span></button>
-      <button id="d-B" data-d="B"><span class="big">Day B</span><span class="sm">Hinge + Row</span></button>
-      <button id="d-C" data-d="C"><span class="big">Day C</span><span class="sm">Glutes + Arms</span></button>
-    </div>
+    <div class="seg people" role="group" aria-label="Who is lifting" id="people"></div>
+    <div class="seg days" role="group" aria-label="Workout day" id="days"></div>
   </div>
 
   <section style="display:flex;flex-direction:column;gap:8px">
     <span class="eyebrow">Your week: Tue, Thu, Sat</span>
     <div class="week" id="week"></div>
   </section>
+
+  <section id="body"></section>
 
   <section id="day" style="display:flex;flex-direction:column;gap:12px"></section>
 
@@ -169,96 +166,118 @@ p{margin:0}
       <div class="note">
         <h3>Picking the weight</h3>
         <ul>
-          <li>The "start" loads are <span class="k">first-day guesses</span>. Pin stacks differ a lot between brands, so treat week 1 as calibration.</li>
-          <li>Right weight: the last 2 reps are hard, but your form stays clean and you could do 1–2 more.</li>
+          <li>Pyae's "start" loads are the last weights from the trainer's sheet (Oct 2025). After a break, go a step lighter in week 1.</li>
+          <li>Moe's "start" loads are <span class="k">first-day guesses</span>. Treat week 1 as finding the right weight.</li>
+          <li>Right weight: you finish the set and could have done about 2 more reps with clean form.</li>
           <li>Once you log a weight, the plan shows your last weight instead of the guess.</li>
         </ul>
       </div>
       <div class="note">
         <h3>Getting stronger</h3>
         <ul>
-          <li>Each exercise has a rep target, like 3×10. When you hit it on <span class="k">every set</span>, go up next time: +5 lb on upper body, +10 lb on legs (one pin, or one 5 lb plate per side on the sled).</li>
-          <li><span class="k">Assisted chin/dip is reversed:</span> the pin is help. Lower it by 5–10 lb to progress. The progress table counts a lower assist as a gain.</li>
-          <li>Log reps too when you miss the target (e.g. "10, 9, 8") so you know to repeat the weight.</li>
+          <li>When you hit the <span class="k">top of the rep range on every set</span>, go up next time: +2.5 kg on upper body, +5 kg on legs and hips. Your reps drop back down, then you climb again.</li>
+          <li>Log reps too when you miss the target (e.g. "8, 7, 6") so you know to repeat the weight.</li>
+          <li>Plank and side plank: log your best hold in seconds. Dead bug: log your best set in reps.</li>
         </ul>
       </div>
       <div class="note">
-        <h3>Training as a trio</h3>
+        <h3>Body weight</h3>
         <ul>
-          <li>Share each station and take turns: one lifts while two rest. That gives everyone about 90 seconds of rest without a timer.</li>
-          <li>Go lightest to heaviest (110 → 130 → 210) so you only add weight between turns.</li>
-          <li>One phone can log for everyone: switch the name at the top between turns.</li>
+          <li>Weigh in once a week: same day, same scale, in the morning before eating.</li>
+          <li>Single weigh-ins jump around by a kilo or more. Look at the trend over a month.</li>
+          <li>Strength going up while body weight holds steady is a good sign.</li>
         </ul>
       </div>
       <div class="note">
-        <h3>After 8 weeks</h3>
+        <h3>Training together</h3>
         <ul>
-          <li>If form is solid, swap goblet squat for a barbell back squat and DB Romanian deadlift for a barbell version.</li>
-          <li>Or add a 4th day of 30–40 min cardio.</li>
+          <li>Your exercises are different, so each take the station that's free and swap later.</li>
+          <li>One phone can log for both: switch the name at the top.</li>
           <li>Anyone with joint pain, back issues or a heart condition should check with a doctor first, and skip anything that hurts (soreness is fine, sharp pain is not).</li>
         </ul>
       </div>
     </div>
-    <p class="fine">Logged weights are saved to the family Google Sheet, so all three of you see the same numbers on any phone. The set circles are only a checklist on this phone. Sled leg press is logged as plates per side; dumbbells as each hand.</p>
+    <p class="fine">Logged weights are saved to the family Google Sheet, so you both see the same numbers on any phone. The set circles are only a checklist on this phone. Dumbbells are logged as kg in each hand; for barbells, log the total the same way every time.</p>
   </section>
 </div>
 
 <script src="config.js"></script>
 <script>
-const P = {wife:"Moe",me:"Pyae",bro:"Htet"};
-const BW = {wife:110,me:130,bro:210};
-// l = start loads [wife, me, bro]; u = unit logged; assist = lower is better; bw = log reps only
-const DAYS = {
- A:{title:"Day A: Press + Pull", sub:"Leg press, chest, back, hamstrings, core",
-  warm:"5 min bike, easy pace. Then 10 bodyweight squats and 10 arm circles each way.",
-  ex:[
-   {id:"sled",n:"Plate-loaded leg press (45° sled)",s:3,r:"10",rest:"90 s",u:"lb per side",l:["Empty sled","Sled + 25 lb per side","Sled + 45 lb per side"],c:"Feet shoulder-width, middle of the platform. Lower until knees are about 90°, keep your lower back on the pad, don't lock knees at the top. Log the plates on one side (empty sled = 0)."},
-   {id:"chest",n:"Chest press",s:3,r:"10",rest:"90 s",u:"lb",l:["20–30 lb","40–55 lb","70–90 lb"],c:"Handles at mid-chest height. Shoulder blades pinched back, press without shrugging."},
-   {id:"pulldown",n:"Lat pulldown (bar)",s:3,r:"10",rest:"90 s",u:"lb",l:["40–50 lb","55–70 lb","90–110 lb"],c:"Hands just wider than shoulders. Pull the bar to your upper chest, chest up, no leaning way back."},
-   {id:"legcurl",n:"Prone leg curl",s:3,r:"12",rest:"60 s",u:"lb",l:["20–30 lb","30–40 lb","45–60 lb"],c:"Hips pressed into the pad. Curl up smoothly, lower slowly over 2–3 seconds."},
-   {id:"shoulder",n:"Shoulder press",s:2,r:"10",rest:"60 s",u:"lb",l:["15–25 lb","30–40 lb","45–60 lb"],c:"Back against the pad, ribs down. Stop just short of locking the elbows."},
-   {id:"kneeraise",n:"Captain’s chair knee raise",s:3,r:"10",rest:"60 s",u:"reps",bw:true,l:["Bodyweight","Bodyweight","Bodyweight (3×8 to start)"],c:"Back flat on the pad. Bring knees to chest without swinging, lower under control."}
-  ],
-  cardio:{t:"Bike intervals, 10 min",d:"Alternate 1 min moderate-hard and 1 min easy, 5 rounds."}},
- B:{title:"Day B: Hinge + Row", sub:"Squat, hip hinge, chin-up, chest, rows, triceps, calves",
-  warm:"5 min rower, easy pace. Then 10 bodyweight good-mornings (hands on hips, push hips back).",
-  ex:[
-   {id:"goblet",n:"Goblet squat (dumbbell or kettlebell)",s:3,r:"10",rest:"90 s",u:"lb",l:["15–20 lb","25–30 lb","40–50 lb"],c:"Hold the weight at your chest. Sit down between your heels, chest up, knees track over toes."},
-   {id:"rdl",n:"Dumbbell Romanian deadlift",s:3,r:"10",rest:"90 s",u:"lb each hand",l:["15 lb each hand","20–25 lb each hand","35–40 lb each hand"],c:"Soft knees, push hips back, slide the dumbbells down the thighs to mid-shin. Flat back the whole time."},
-   {id:"chin",n:"Assisted chin-up",s:3,r:"6–8",rest:"90 s",u:"lb assist",assist:true,l:["70–80 lb assist","60–70 lb assist","110–130 lb assist"],c:"Palms facing you. More assist = easier. Pull until your chin passes the bar, lower all the way."},
-   {id:"pecfly",n:"Pec fly",s:3,r:"12",rest:"60 s",u:"lb",l:["20–30 lb","30–45 lb","50–70 lb"],c:"Slight bend in the elbows, bring handles together in front of your chest, open slowly."},
-   {id:"lowrow",n:"Low row (cable)",s:3,r:"10",rest:"60 s",u:"lb",l:["40–50 lb","50–70 lb","80–100 lb"],c:"Sit tall, pull the handle to your belly button, squeeze shoulder blades together. Don't rock."},
-   {id:"pressdown",n:"Triceps pressdown",s:2,r:"12",rest:"60 s",u:"lb",l:["20–30 lb","30–40 lb","40–55 lb"],c:"Elbows pinned to your sides. Only the forearms move."},
-   {id:"calf",n:"Standing calf raise",s:3,r:"15",rest:"45 s",u:"lb",l:["40–60 lb","60–80 lb","90–120 lb"],c:"Full stretch at the bottom, pause one second at the top."}
-  ],
-  cardio:{t:"Rower, 10 min steady",d:"A pace you can hold while still saying short sentences. Push with legs first, then lean, then pull."}},
- C:{title:"Day C: Glutes + Arms", sub:"Glutes, quads, dips, rear delts, biceps, hips, core",
-  warm:"5 min stepper, easy pace. Then 10 glute bridges on the floor.",
-  ex:[
-   {id:"glute",n:"Glute trainer",s:3,r:"12",rest:"90 s",u:"lb",l:["40–60 lb","60–80 lb","90–120 lb"],c:"Drive through the heels, squeeze glutes hard at the top for one second. Ribs down, don't arch your lower back."},
-   {id:"matrix",n:"Matrix seated leg press (pin stack)",s:3,r:"12",rest:"90 s",u:"lb",l:["60–80 lb","80–110 lb","140–180 lb"],c:"Same cues as the sled. Higher reps here since Day A went heavier."},
-   {id:"legext",n:"Leg extension",s:2,r:"12",rest:"60 s",u:"lb",l:["20–30 lb","30–45 lb","50–70 lb"],c:"Knee lined up with the machine pivot. Squeeze at the top, lower slowly."},
-   {id:"dip",n:"Assisted dip",s:3,r:"6–8",rest:"90 s",u:"lb assist",assist:true,l:["70–80 lb assist","50–60 lb assist","100–120 lb assist"],c:"Lower until upper arms are about parallel to the floor. Stop higher if shoulders complain."},
-   {id:"reardelt",n:"Rear delt (pec fly machine, facing in)",s:3,r:"12",rest:"60 s",u:"lb",l:["15–20 lb","20–30 lb","35–45 lb"],c:"Arms nearly straight, sweep back until hands are in line with shoulders. Light weight, slow reps."},
-   {id:"curl",n:"Dumbbell biceps curl",s:2,r:"12",rest:"60 s",u:"lb each hand",l:["8–10 lb each hand","12–15 lb each hand","20–25 lb each hand"],c:"Elbows stay at your sides. No swinging."},
-   {id:"abdadd",n:"Hip abductor, then adductor",s:2,r:"15 each",rest:"45 s",u:"lb",l:["50–70 lb","60–80 lb","80–110 lb"],c:"Do 2 sets of out, then 2 sets of in. Controlled, no bouncing at the end."},
-   {id:"legraise",n:"Captain’s chair leg raise",s:3,r:"8",rest:"60 s",u:"reps",bw:true,l:["Bent-knee if needed","Straight legs","Bent-knee to start"],c:"Lift legs to hip height. If you can't get 8 clean reps, do knee raises."}
-  ],
-  cardio:{t:"Steady cardio, 15 min",d:"Stepper, incline treadmill walk, or an easy run for anyone who already runs. Htet: bike, rower or stepper are easier on knees than running if he's new to it."}}
+const P = {wife:"Moe",me:"Pyae"};
+const pcVar = {wife:"var(--p-wife)",me:"var(--p-me)"};
+const STRETCH = "Figure 4 glute stretch, seated toe reach, lat stretch, arm across chest, elbows overhead, pec stretch. Hold each one 30 s per side.";
+const WARM_TRAINER = "3 min on a cardio machine. Then Spider-Man lunges ×5 each side, banded overhead stretch ×12, banded round-the-worlds ×3 each side, banded pull-aparts ×12, side plank with top-leg lift 30 s each side.";
+const WARM_TRAINER_LEGS = "3 min on a cardio machine. Then leg swings ×12 each side, crossway leg swings ×12 each side, banded overhead stretch ×12, banded round-the-worlds ×3 each side, banded pull-aparts ×12, side plank with top-leg lift 30 s each side.";
+const WARM_MOE = "5 min easy cardio. Then 10 bodyweight squats, 10 glute bridges and 10 arm circles each way. Movement, not stretching.";
+// Per exercise: id, n name, s sets, r reps, rest, u unit logged, l start load, c cue.
+// bw = log reps only; t = log seconds only. Ids are new so old (lb) logs never show up as kg.
+const PLANS = {
+ me:{len:"about 60 min", days:{
+  "1":{short:"Deadlift + Chest", title:"Day 1: Deadlift + Chest", sub:"Deadlift, bench, RDL, upper chest, core", warm:WARM_TRAINER, ex:[
+   {id:"p_deadlift",n:"Barbell deadlift",s:3,r:"6",rest:"2–3 min",u:"kg",l:"40 kg",c:"Grip tight, no straps. Bar over mid-foot, flat back, push the floor away. Stand tall at the top without leaning back."},
+   {id:"p_bench",n:"Barbell bench press",s:3,r:"8",rest:"2–3 min",u:"kg",l:"30 kg",c:"Shoulder blades pinched, feet planted. Lower to mid-chest and press up. Use a spotter or the safety arms once it gets heavy."},
+   {id:"p_rdl",n:"Barbell Romanian deadlift",s:3,r:"8",rest:"2 min",u:"kg",l:"30 kg",c:"Soft knees, push the hips back, slide the bar down the thighs to mid-shin. Feel it in the hamstrings; back stays flat."},
+   {id:"p_incline",n:"Dumbbell incline bench press",s:3,r:"8",rest:"90 s",u:"kg each hand",l:"10 kg each hand",c:"Bench at about 30°. Elbows about 45° from your body, press up over the upper chest."},
+   {id:"p_fly",n:"Dumbbell flyes",s:3,r:"12",rest:"90 s",u:"kg each hand",l:"5 kg each hand",c:"Slight bend in the elbows. Open wide until you feel a chest stretch, then squeeze back together."},
+   {id:"p_plank",n:"Plank",s:3,r:"30–60 s",rest:"90 s",u:"s",t:true,l:"30–60 s",c:"Elbows under shoulders, glutes squeezed, ribs down. End the set when your hips start to sag."}
+  ]},
+  "2":{short:"Squat + Back", title:"Day 2: Squat + Back", sub:"Squat, rows, split squat, pulldown, rear delts, quads", warm:WARM_TRAINER_LEGS, ex:[
+   {id:"p_squat",n:"Barbell back squat",s:3,r:"6",rest:"2–3 min",u:"kg",l:"30 kg",c:"Bar on the upper back, brace your core, sit down between your heels until thighs are about parallel. Knees follow the toes."},
+   {id:"p_row",n:"Dumbbell single-arm bent-over row",s:3,r:"8 each",rest:"2–3 min",u:"kg",l:"12.5 kg",c:"Hand and knee on a bench, flat back. Pull the dumbbell to your hip, lower all the way down."},
+   {id:"p_split",n:"Split squat (bodyweight or dumbbells)",s:3,r:"6 each",rest:"2 min",u:"kg each hand",l:"6 kg each hand",c:"Long stance, drop the back knee straight down. Log 0 if you use bodyweight only."},
+   {id:"p_pulldown",n:"Cable lat pulldown",s:3,r:"8",rest:"90 s",u:"kg",l:"30 kg",c:"Hands just wider than shoulders. Pull to the upper chest, chest up, no leaning way back."},
+   {id:"p_revfly",n:"Machine reverse flyes",s:3,r:"12",rest:"90 s",u:"kg",l:"12.5 kg",c:"Face the pad, arms nearly straight. Sweep back until hands line up with shoulders, squeeze the shoulder blades."},
+   {id:"p_legext",n:"Leg extension",s:3,r:"12",rest:"90 s",u:"kg",l:"20 kg",c:"Knee lined up with the machine pivot. Squeeze at the top, lower slowly."}
+  ]},
+  "3":{short:"Glutes + Shoulders", title:"Day 3: Glutes + Shoulders", sub:"Hip thrust, shoulder press, shrugs, pull-over, hamstrings, obliques", warm:WARM_TRAINER, ex:[
+   {id:"p_hipthrust",n:"Barbell hip thrust (with pause)",s:3,r:"6",rest:"2–3 min",u:"kg",l:"35 kg",c:"Upper back on a bench, chin tucked. Drive through the heels and hold 1–2 s at the top with glutes squeezed."},
+   {id:"p_ohp",n:"Dumbbell seated military press",s:3,r:"8",rest:"2–3 min",u:"kg each hand",l:"7 kg each hand",c:"Back against the pad, ribs down. Press overhead, stop just short of locking the elbows."},
+   {id:"p_shrug",n:"Dumbbell shrugs (with pause)",s:3,r:"8",rest:"2 min",u:"kg each hand",l:"12.5 kg each hand",c:"Shrug straight up toward your ears, hold 1–2 s, lower slowly. No rolling."},
+   {id:"p_pullover",n:"Dumbbell pull-over",s:3,r:"8",rest:"90 s",u:"kg",l:"9 kg",c:"Lie on a bench holding one dumbbell over your chest with both hands. Lower it behind your head with slightly bent elbows, then pull it back over."},
+   {id:"p_legcurl",n:"Leg curl",s:3,r:"12",rest:"90 s",u:"kg",l:"15 kg",c:"Hips pressed into the pad. Curl up smoothly, lower over 2–3 seconds."},
+   {id:"p_woodchop",n:"Cable kneeling woodchop",s:3,r:"12 each side",rest:"90 s",u:"kg",l:"18 kg",c:"Kneel side-on to the cable. Pull from high to low across your body by turning your torso; arms stay long."}
+  ]}
+ }},
+ wife:{len:"about 45 min", days:{
+  "1":{short:"Squat day", title:"Day 1: Squat day", sub:"Full body: squat, push, row, hinge, carry", warm:WARM_MOE, ex:[
+   {id:"m_goblet",n:"Goblet squat",s:3,r:"8–10",rest:"90 s",u:"kg",l:"8–10 kg",c:"Hold the dumbbell at your chest. Sit down between your heels, chest tall, knees track over your toes."},
+   {id:"m_dbbench",n:"Dumbbell bench press",s:3,r:"8–10",rest:"90 s",u:"kg each hand",l:"4–6 kg each hand",c:"Elbows about 45°, not flared straight out. Push-ups with hands on a bench also work."},
+   {id:"m_row",n:"One-arm dumbbell row",s:3,r:"10–12 each",rest:"60 s",u:"kg",l:"6–8 kg",c:"Hand and knee on a bench, flat back. Pull toward your hip, not your armpit."},
+   {id:"m_rdl",n:"Dumbbell Romanian deadlift",s:3,r:"8–10",rest:"90 s",u:"kg each hand",l:"6–8 kg each hand",c:"Soft knees, hips travel back. You should feel it in the hamstrings, not the lower back."},
+   {id:"m_carry",n:"Suitcase carry",s:3,r:"30 s each side",rest:"60 s",u:"kg",l:"8–10 kg",c:"One heavy dumbbell in one hand. Walk tall without leaning toward it, then swap hands."}
+  ]},
+  "2":{short:"Deadlift day", title:"Day 2: Deadlift day", sub:"Full body: deadlift, press, pulldown, split squat, core", warm:WARM_MOE, ex:[
+   {id:"m_deadlift",n:"Dumbbell deadlift",s:3,r:"6–8",rest:"2 min",u:"kg each hand",l:"8–10 kg each hand",c:"The heaviest lift of the week. Flat back, push the floor away, stand tall at the top."},
+   {id:"m_ohp",n:"Dumbbell overhead press",s:3,r:"8–10",rest:"90 s",u:"kg each hand",l:"3–4 kg each hand",c:"Ribs down. Don't arch your lower back to get the weight up."},
+   {id:"m_pulldown",n:"Lat pulldown",s:3,r:"8–10",rest:"90 s",u:"kg",l:"20–25 kg",c:"Pull the bar to your collarbone, elbows driving down toward your ribs."},
+   {id:"m_split",n:"Split squat",s:3,r:"8–10 each",rest:"90 s",u:"kg each hand",l:"Bodyweight, then 2–4 kg each hand",c:"Drop the back knee straight down. Hold a rack for balance at first. Log 0 for bodyweight."},
+   {id:"m_deadbug",n:"Dead bug",s:3,r:"8 each side",rest:"60 s",u:"reps",bw:true,l:"Bodyweight",c:"Lower back stays flat on the floor the whole time. Move the opposite arm and leg slowly."}
+  ]},
+  "3":{short:"Hip thrust day", title:"Day 3: Hip thrust day", sub:"Full body: hip thrust, incline press, row, step-up, core", warm:WARM_MOE, ex:[
+   {id:"m_hipthrust",n:"Hip thrust",s:3,r:"10–12",rest:"90 s",u:"kg",l:"20–30 kg",c:"Ribs down, chin tucked. Squeeze at the top and hold for a beat. Barbell with a pad, or the glute machine."},
+   {id:"m_incline",n:"Incline dumbbell press",s:3,r:"10–12",rest:"90 s",u:"kg each hand",l:"4–5 kg each hand",c:"Bench at about 30°. Same elbow angle as the flat press."},
+   {id:"m_csrow",n:"Chest-supported row",s:3,r:"10–12",rest:"60 s",u:"kg",l:"15–20 kg",c:"Chest stays on the pad. Pull with your back, not your arms."},
+   {id:"m_stepup",n:"Step-up",s:3,r:"10 each",rest:"60 s",u:"kg each hand",l:"Bodyweight, then 2–4 kg each hand",c:"Drive through the whole foot on the box; don't push off the back leg. Log 0 for bodyweight."},
+   {id:"m_sideplank",n:"Side plank",s:3,r:"20–30 s each side",rest:"45 s",u:"s",t:true,l:"20–30 s",c:"Hips stacked and lifted. Drop to your knees if you need to; it still counts."}
+  ]}
+ }}
 };
-const WEEK=[["Mon",""],["Tue","A"],["Wed",""],["Thu","B"],["Fri",""],["Sat","C"],["Sun",""]];
-const EXBYID={}; Object.entries(DAYS).forEach(([d,D])=>D.ex.forEach(e=>EXBYID[e.id]={...e,day:d}));
+const BODY = {id:"bodyweight",n:"Body weight",u:"kg",body:true,day:""};
+const WEEK=[["Mon",""],["Tue","1"],["Wed",""],["Thu","2"],["Fri",""],["Sat","3"],["Sun",""]];
+const EX={}; // EX[person][id]
+Object.entries(PLANS).forEach(([p,pl])=>{EX[p]={};Object.entries(pl.days).forEach(([d,D])=>D.ex.forEach(e=>EX[p][e.id]={...e,day:d}))});
+const exFor=(p,id)=>id===BODY.id?BODY:(EX[p]||{})[id];
 
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let person=store.get("fl-person","me"), day=store.get("fl-day","A");
-if(!P[person])person="me"; if(!DAYS[day])day="A";
+let person=store.get("fl-person","me"), day=store.get("fl-day","1");
+if(!P[person])person="me"; if(!PLANS[person].days[day])day="1";
 let done=store.get("fl-done",{});
-const idx={wife:0,me:1,bro:2};
-const pcVar={wife:"var(--p-wife)",me:"var(--p-me)",bro:"var(--p-bro)"};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmtDate=ts=>new Date(ts).toLocaleDateString(undefined,{month:"short",day:"numeric"});
-const fmtW=(v,e)=>e.bw?`${v} reps`:`${v} ${e.u}`;
+const r1=x=>Math.round(x*10)/10;
+const fmtW=(v,e)=>e.bw?`${v} reps`:e.t?`${v} s`:`${v} ${e.u}`;
+const oneNum=e=>e.bw||e.t; // logged as a single count, no weight
 
 /* ---- shared logbook (Google Sheet via Apps Script) ---- */
 const API_URL=((window.FAMILY_LIFT_CONFIG||{}).apiUrl||"").trim();
@@ -285,7 +304,7 @@ async function loadLogs(){
   try{
     const j=await api("list");
     if(seq!==loadSeq)return;
-    logs=(j.logs||[]).filter(l=>typeof l.w==="number"&&P[l.p]&&EXBYID[l.ex]).sort((a,b)=>b.ts-a.ts);
+    logs=(j.logs||[]).filter(l=>typeof l.w==="number"&&P[l.p]&&exFor(l.p,l.ex)).sort((a,b)=>b.ts-a.ts);
     dbState="ready";
   }catch(e){
     if(seq!==loadSeq)return;
@@ -299,12 +318,12 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 function entriesFor(p,exId){ // newest first
   return logs.filter(l=>l.p===p&&l.ex===exId);
 }
-function gainText(e,list){
+function gainHtml(e,list){
   if(list.length<2)return "";
-  const first=list[list.length-1].w, last=list[0].w, diff=e.assist?first-last:last-first;
+  const first=list[list.length-1], diff=r1(list[0].w-first.w), since=fmtDate(first.ts);
+  if(e.body)return diff?`<span class="chg">${diff>0?"+":"−"}${Math.abs(diff)} kg since ${since}</span>`:"";
   if(!(diff>0))return "";
-  if(e.bw)return `+${diff} reps since ${fmtDate(list[list.length-1].ts)}`;
-  return e.assist?`${diff} lb less help since ${fmtDate(list[list.length-1].ts)}`:`+${diff} lb since ${fmtDate(list[list.length-1].ts)}`;
+  return `<span class="gain">+${diff} ${e.bw?"reps":e.t?"s":"kg"} since ${since}</span>`;
 }
 
 function safeRender(){
@@ -332,55 +351,74 @@ function statusHtml(){
   return `<span class="status" style="flex-basis:100%">${esc(st)}${dbState==="error"||dbState==="stale"?` <button class="linkbtn" id="retry">Retry</button>`:""}</span>`;
 }
 
+// Log button, form and history for one exercise (or body weight)
+function logParts(e,list){
+  const canLog=dbState==="ready"||dbState==="stale", last=list[0];
+  const isOpen=openForm===e.id, histOpen=openHist[e.id];
+  const fv=formVals[e.id]||{w:last&&!oneNum(e)?String(last.w):"",r:""};
+  let inputs="";
+  if(!oneNum(e))inputs+=`<label for="w-${e.id}">${esc(e.u)}<input id="w-${e.id}" name="w" type="number" inputmode="decimal" step="0.1" min="0" value="${esc(fv.w)}" placeholder="e.g. ${last?last.w:e.body?"60":"20"}" required></label>`;
+  if(oneNum(e))inputs+=`<label for="r-${e.id}">${e.bw?"Reps (best set)":"Seconds (best set)"}<input id="r-${e.id}" name="r" type="number" inputmode="numeric" min="0" required value="${esc(fv.r)}" placeholder="${last?last.w:esc(e.r)}"></label>`;
+  else if(!e.body)inputs+=`<label for="r-${e.id}">Reps done (optional)<input id="r-${e.id}" name="r" type="text" value="${esc(fv.r)}" placeholder="e.g. 8, 8, 7"></label>`;
+  const form=isOpen?`<form class="logform" data-form="${e.id}">${inputs}
+      <button class="btn primary" type="submit" ${saving?"disabled":""}>${saving?"Saving…":"Save"}</button>
+      <button class="btn" type="button" data-cancel="1">Cancel</button>
+      ${formErr?`<span class="formmsg" role="alert">${esc(formErr)}</span>`:""}
+    </form>`:"";
+  const hist=histOpen&&list.length?`<ul class="hist">${list.slice(0,8).map(l=>`<li><span class="dt">${fmtDate(l.ts)}</span><span class="wt">${esc(fmtW(l.w,e))}</span>${l.reps&&!oneNum(e)?`<span class="rp">${esc(l.reps)}</span>`:""}${canLog?`<button class="linkbtn" data-del="${l.id}">${armDelete===l.id?"Tap again to delete":"Delete"}</button>`:""}</li>`).join("")}</ul>`:"";
+  const gain=gainHtml(e,list);
+  const what=e.body?"body weight":e.bw?"reps":e.t?"time":"weight";
+  const logrow=(canLog&&!isOpen)||list.length||gain?`<div class="logrow">
+      ${canLog&&!isOpen?`<button class="logbtn" data-log="${e.id}">+ Log ${what}</button>`:""}
+      ${list.length?`<button class="linkbtn" data-hist="${e.id}" aria-expanded="${!!histOpen}">${histOpen?"Hide history":`History (${list.length})`}</button>`:""}
+      ${gain}
+    </div>`:"";
+  return logrow+form+hist;
+}
+
 function render(){
   pending=false;
-  document.querySelectorAll(".people button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===person));
-  document.querySelectorAll(".days button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.d===day));
+  const plan=PLANS[person];
+  document.getElementById("people").innerHTML=Object.keys(P).map(p=>{
+    const b=entriesFor(p,BODY.id)[0];
+    return `<button data-p="${p}" aria-pressed="${p===person}" style="--pc:${pcVar[p]}"><span class="big">${P[p]}</span><span class="sm">${b?esc(fmtW(b.w,BODY)):"Body weight not logged"}</span></button>`}).join("");
+  document.getElementById("days").innerHTML=Object.entries(plan.days).map(([k,D])=>
+    `<button data-d="${k}" aria-pressed="${k===day}"><span class="big">Day ${k}</span><span class="sm">${esc(D.short)}</span></button>`).join("");
   document.getElementById("week").innerHTML=WEEK.map(([d,x])=>`<div class="${x===day?"on":""}">${d}<b>${x||"·"}</b></div>`).join("");
-  const D=DAYS[day], i=idx[person], canLog=dbState==="ready"||dbState==="stale";
+
+  const bwList=entriesFor(person,BODY.id), bwLast=bwList[0];
+  document.getElementById("body").innerHTML=`<div class="block" style="--pc:${pcVar[person]}">
+    <div class="lbl"><span class="eyebrow">Body weight · ${P[person]}</span>${statusHtml()}</div>
+    <div class="ex"><div class="name">${bwLast?`<span class="bwnow">${esc(fmtW(bwLast.w,BODY))}</span> <span class="status">${fmtDate(bwLast.ts)}</span>`:`<span class="status">Nothing logged yet. Weigh in once a week, same day and time.</span>`}</div><div></div>
+      ${logParts(BODY,bwList)}</div></div>`;
+
+  const D=plan.days[day];
   const rows=D.ex.map(e=>{
     const list=entriesFor(person,e.id), last=list[0];
     const sets=Array.from({length:e.s},(_,j)=>{const key=`${person}-${day}-${e.id}-${j}`;
       return `<button data-k="${key}" aria-pressed="${!!done[key]}" aria-label="${esc(e.n)} set ${j+1}">${j+1}</button>`}).join("");
     const loadHtml=last?`<span class="load"><b>${esc(fmtW(last.w,e))}</b><span>last · ${fmtDate(last.ts)}</span></span>`
-                      :`<span class="load"><b>${esc(e.l[i])}</b><span>start</span></span>`;
-    const gain=gainText(e,list);
-    const isOpen=openForm===e.id, histOpen=openHist[e.id];
-    const fv=formVals[e.id]||{w:last?String(last.w):"",r:""};
-    const form=isOpen?`<form class="logform" data-form="${e.id}">
-        ${e.bw?"":`<label for="w-${e.id}">${esc(e.u)}<input id="w-${e.id}" name="w" type="number" inputmode="decimal" step="0.5" min="0" value="${esc(fv.w)}" placeholder="e.g. ${last?last.w:"40"}" required></label>`}
-        <label for="r-${e.id}">${e.bw?"Reps (best set)":"Reps done (optional)"}<input id="r-${e.id}" name="r" ${e.bw?'type="number" inputmode="numeric" min="0" required':'type="text"'} value="${esc(fv.r)}" placeholder="${e.bw?e.r:"e.g. 10, 10, 9"}"></label>
-        <button class="btn primary" type="submit" ${saving?"disabled":""}>${saving?"Saving…":"Save"}</button>
-        <button class="btn" type="button" data-cancel="1">Cancel</button>
-        ${formErr?`<span class="formmsg" role="alert">${esc(formErr)}</span>`:""}
-      </form>`:"";
-    const hist=histOpen&&list.length?`<ul class="hist">${list.slice(0,8).map(l=>`<li><span class="dt">${fmtDate(l.ts)}</span><span class="wt">${esc(fmtW(l.w,e))}</span>${l.reps&&!e.bw?`<span class="rp">${esc(l.reps)}</span>`:""}${canLog?`<button class="linkbtn" data-del="${l.id}">${armDelete===l.id?"Tap again to delete":"Delete"}</button>`:""}</li>`).join("")}</ul>`:"";
-    const logrow=(canLog&&!isOpen)||list.length||gain?`<div class="logrow">
-        ${canLog&&!isOpen?`<button class="logbtn" data-log="${e.id}">+ Log ${e.bw?"reps":"weight"}</button>`:""}
-        ${list.length?`<button class="linkbtn" data-hist="${e.id}" aria-expanded="${!!histOpen}">${histOpen?"Hide history":`History (${list.length})`}</button>`:""}
-        ${gain?`<span class="gain">${esc(gain)}</span>`:""}
-      </div>`:"";
+                      :`<span class="load"><b>${esc(e.l)}</b><span>start</span></span>`;
     return `<div class="ex"><div class="name">${esc(e.n)}</div><div class="rx">${e.s} × ${esc(e.r)}</div>
       <div class="row">${loadHtml}<span class="rest">rest ${e.rest}</span><span class="sets">${sets}</span></div>
-      ${logrow}${form}${hist}
+      ${logParts(e,list)}
       <p class="cue">${esc(e.c)}</p></div>`}).join("");
   document.getElementById("day").innerHTML=`
-    <div class="dayhead"><div style="display:flex;flex-direction:column;gap:4px"><span class="eyebrow">${P[person]} · ${BW[person]} lb</span><h2>${D.title}</h2></div>
-      <span class="meta">${D.sub}</span></div>
-    <div class="block"><div class="lbl"><span class="eyebrow">Warm-up · 8 min</span></div><div class="ex"><p class="cue" style="color:var(--ink)">${D.warm}</p></div></div>
-    <div class="block" style="--pc:${pcVar[person]}"><div class="lbl"><span class="eyebrow">Strength · in this order</span><button class="linkbtn" id="reset">Clear ticks</button>${statusHtml()}</div>${rows}</div>
-    <div class="block"><div class="lbl"><span class="eyebrow">Cardio finisher</span></div><div class="ex"><div class="name">${D.cardio.t}</div><div></div><p class="cue">${D.cardio.d}</p></div></div>`;
+    <div class="dayhead"><div style="display:flex;flex-direction:column;gap:4px"><span class="eyebrow">${P[person]} · ${plan.len}</span><h2>${esc(D.title)}</h2></div>
+      <span class="meta">${esc(D.sub)}</span></div>
+    <div class="block"><div class="lbl"><span class="eyebrow">Warm-up · 5–8 min</span></div><div class="ex"><p class="cue" style="color:var(--ink)">${esc(D.warm)}</p></div></div>
+    <div class="block" style="--pc:${pcVar[person]}"><div class="lbl"><span class="eyebrow">Strength · in this order</span><button class="linkbtn" id="reset">Clear ticks</button></div>${rows}</div>
+    <div class="block"><div class="lbl"><span class="eyebrow">Cool-down stretch · 5 min</span></div><div class="ex"><p class="cue" style="color:var(--ink)">${esc(STRETCH)}</p></div></div>`;
   renderProgress();
   wire();
 }
 
 function renderProgress(){
   const rows=[];
-  Object.values(EXBYID).forEach(e=>{
+  Object.values(EX[person]).forEach(e=>{
     const list=entriesFor(person,e.id); if(!list.length)return;
-    const first=list[list.length-1], last=list[0];
-    const diff=e.assist?first.w-last.w:last.w-first.w;
-    const ch=list.length<2?"—":diff>0?`<span class="gain">${e.bw?"+"+diff+" reps":e.assist?diff+" lb less help":"+"+diff+" lb"}</span>`:diff===0?"same":`<span class="status">${e.bw?diff+" reps":e.assist?"+"+(-diff)+" lb help":diff+" lb"}</span>`;
+    const first=list[list.length-1], last=list[0], diff=r1(last.w-first.w), u=e.bw?" reps":e.t?" s":" kg";
+    const ch=list.length<2?"—":diff>0?`<span class="gain">+${diff}${u}</span>`:diff===0?"same":`<span class="status">${diff}${u}</span>`;
     rows.push(`<tr><td>${esc(e.n)} <span class="status">· Day ${e.day}</span></td><td>${esc(fmtW(first.w,e))}<br><span class="status">${fmtDate(first.ts)}</span></td><td>${esc(fmtW(last.w,e))}<br><span class="status">${fmtDate(last.ts)}</span></td><td>${ch}</td></tr>`);
   });
   document.getElementById("progress").innerHTML=`<h2>Progress · ${P[person]}</h2>
@@ -389,6 +427,8 @@ function renderProgress(){
 }
 
 function wire(){
+  document.querySelectorAll(".people button").forEach(b=>b.onclick=()=>{person=b.dataset.p;store.set("fl-person",person);if(!PLANS[person].days[day])day="1";openForm=null;formErr="";render()});
+  document.querySelectorAll(".days button").forEach(b=>b.onclick=()=>{day=b.dataset.d;store.set("fl-day",day);openForm=null;formErr="";render()});
   const pf=document.getElementById("pinform");
   if(pf)pf.onsubmit=ev=>{ev.preventDefault();pin=pf.pin.value.trim();if(!pin)return;store.set("fl-pin",pin);pinErr="";dbState="loading";render();loadLogs()};
   const rt=document.getElementById("retry"); if(rt)rt.onclick=()=>loadLogs();
@@ -410,11 +450,11 @@ function wire(){
     f.querySelector("[data-cancel]").onclick=()=>{openForm=null;formErr="";delete formVals[exId];render()};
     f.onsubmit=async ev=>{
       ev.preventDefault(); if(saving)return;
-      const e=EXBYID[exId];
-      const w=parseFloat(e.bw?f.r.value:f.w.value);
-      if(!(w>=0)){formErr=e.bw?"Enter how many reps you did.":"Enter the weight you used.";render();return}
+      const e=exFor(person,exId);
+      const w=parseFloat(oneNum(e)?f.r.value:f.w.value);
+      if(!(w>=0)){formErr=e.bw?"Enter how many reps you did.":e.t?"Enter how many seconds you held.":e.body?"Enter your body weight.":"Enter the weight you used.";render();return}
       const doc={p:person,d:e.day,ex:exId,w,ts:Date.now()};
-      if(!e.bw&&f.r.value.trim())doc.reps=f.r.value.trim().slice(0,40);
+      if(!oneNum(e)&&!e.body&&f.r.value.trim())doc.reps=f.r.value.trim().slice(0,40);
       saving=true;formErr="";render();
       try{
         const j=await api("add",{entry:Object.assign({},doc,{exName:e.n,unit:e.u})});
@@ -423,15 +463,13 @@ function wire(){
       }catch(err){
         const c=err&&err.code;
         if(c==="wrong_pin"){forgetPin("Enter the family PIN again.");formErr=""}
-        else if(c==="bad_weight")formErr="That weight looks wrong. Check the number and try again.";
+        else if(c==="bad_weight")formErr="That number looks wrong. Check it and try again.";
         else formErr="Couldn't save. Check your connection and tap Save again.";
       }
       saving=false;render();
     };
   });
 }
-document.querySelectorAll(".people button").forEach(b=>b.onclick=()=>{person=b.dataset.p;store.set("fl-person",person);openForm=null;formErr="";render()});
-document.querySelectorAll(".days button").forEach(b=>b.onclick=()=>{day=b.dataset.d;store.set("fl-day",day);openForm=null;formErr="";render()});
 render();
 loadLogs();
 </script>

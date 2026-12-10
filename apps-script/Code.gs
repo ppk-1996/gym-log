@@ -12,12 +12,14 @@
  *   {pin, action: "list"}
  *   {pin, action: "add", entry: {p, d, ex, exName, w, unit, reps}}
  *   {pin, action: "delete", id}
+ *
+ * Body weight is stored as a normal row with exercise_id "bodyweight" and an empty day.
  */
 
 const FAMILY_PIN = "change-me";   // <-- change this before deploying
 const SHEET_NAME = "logs";
 const HEADERS = ["id", "timestamp", "date", "person", "day", "exercise_id", "exercise", "weight", "unit", "reps"];
-const PEOPLE = { wife: "Moe", me: "Pyae", bro: "Htet" };
+const PEOPLE = { wife: "Moe", me: "Pyae" };
 
 function doPost(e) {
   let body;
@@ -111,7 +113,7 @@ function delete_(id) {
   } finally { lock.releaseLock(); }
 }
 
-// The sheet shows names (Moe, Pyae, Htet); the app uses short keys.
+// The sheet shows names (Moe, Pyae); the app uses short keys.
 function personKey_(name) {
   for (const k in PEOPLE) if (PEOPLE[k] === String(name)) return k;
   return "";
