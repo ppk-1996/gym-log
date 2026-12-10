@@ -4,9 +4,14 @@ A 3-day gym plan for Pyae and Moe, with a shared log of lifting weights and body
 
 - **Pyae and Moe** run the same 3-day muscle-building program (full body each day, built on the trainer's main lifts), each with their own start weights, in kg.
 - Both can log body weight; it shows at the top of the app with the change since the first weigh-in.
+- **Live mode:** tap **Start workout** for a guided session: warm-up, every set with weight and reps, a rest timer (sound and vibration), a quote while you rest, a suggested weight from last time, and a summary at the end. Pick both of you to alternate turns on one phone.
+- **Scoreboard:** points, levels and badges for showing up and beating your *own* records (estimated 1-rep max, so more reps at the same weight counts). The head-to-head compares progress, like strength gain in % and streaks, never raw kilos.
+- **Works offline:** the last logbook is kept on the phone, and logs saved without signal sync the next time the app can reach the Sheet.
 
 ```
 index.html          the app (plan, logging, progress)
+js/game.js          points, levels, badges and the scoreboard (worked out from the log)
+js/live.js          live workout mode (sets, rest timer, quotes, summary)
 config.js           where you paste the Google Sheet API URL
 apps-script/Code.gs the API that reads and writes the Sheet
 ```
@@ -55,7 +60,7 @@ Don't put the PIN in this file. Everyone types it once on their own phone.
 It's a static site, so there's no build step.
 
 **Option A: through GitHub (nothing to install)**
-1. Create a new **private** repository on github.com and upload the files in this folder (`index.html`, `config.js`, and the rest).
+1. Create a new **private** repository on github.com and upload the files in this folder (`index.html`, `config.js`, the `js` folder, and the rest).
 2. On vercel.com: **Add New → Project → Import** that repository.
 3. Framework preset: **Other**. Leave the build settings empty. Click **Deploy**.
 4. You get a URL like `family-lift.vercel.app`. Every time you push a change to GitHub, Vercel redeploys it.

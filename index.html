@@ -134,6 +134,98 @@ p{margin:0}
 .note .k{font-weight:600}
 .fine{font-size:.82rem;color:var(--muted)}
 @media (prefers-reduced-motion:no-preference){.sets button{transition:background .15s,border-color .15s}}
+
+/* start button */
+.startbtn{font:700 1.25rem var(--display);letter-spacing:.03em;text-transform:uppercase;cursor:pointer;border:0;border-radius:14px;padding:16px;
+  background:var(--pc);color:var(--surface);display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+.startbtn:focus-visible,.bigbtn:focus-visible,.sbtn:focus-visible,.lv-x:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* scoreboard */
+.score-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.pcard{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.pcard.me{border-color:var(--pc)}
+.pcard-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px}
+.pname{font:700 1.3rem var(--display);color:var(--pc)}
+.lvl{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.xpbar{height:10px;border-radius:999px;background:var(--chip);overflow:hidden}
+.xpbar span{display:block;height:100%;background:var(--pc);border-radius:999px}
+.xpline{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.xpline b{color:var(--ink)}
+.minis{display:flex;flex-wrap:wrap;gap:6px}
+.minis span{flex:1 1 60px;background:var(--chip);border-radius:8px;padding:6px 8px;font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;display:flex;flex-direction:column}
+.minis b{font:700 1.2rem var(--display);color:var(--ink);letter-spacing:0;font-variant-numeric:tabular-nums}
+.h2h th[scope=row]{font-size:.85rem;text-transform:none;letter-spacing:0;color:var(--ink);font-weight:500}
+.h2h td.lead{font-weight:700;color:var(--pc)}
+.badges{list-style:none;margin:0;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.badges li{display:flex;gap:8px;align-items:center;padding:8px;border-radius:10px;background:var(--chip);opacity:.55;filter:grayscale(1)}
+.badges li.got{opacity:1;filter:none;background:var(--good-bg)}
+.badges .bi{font-size:1.5rem;line-height:1}
+.badges b{display:block;font-size:.85rem}
+.badges small{display:block;font-size:.72rem;color:var(--muted);line-height:1.3}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.how summary{cursor:pointer}
+.how ul{margin:6px 0 0;padding-left:18px}
+
+/* live mode */
+body.live-on{overflow:hidden}
+.live{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;
+  padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px))}
+.lv-inner{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:16px;padding-block:14px 40px}
+.lv-top{display:flex;align-items:center;gap:10px}
+.lv-top .eyebrow{flex:1;min-width:0}
+.lv-x{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:1rem;cursor:pointer}
+.lv-clock{font:600 1rem var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
+.lv-prog{height:6px;border-radius:999px;background:var(--chip);overflow:hidden}
+.lv-prog span{display:block;height:100%;background:var(--accent)}
+.lv-inner h2{font-size:2rem}
+.lv-cue{font-size:1.02rem}
+.lv-who{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.lv-who legend{margin-bottom:8px}
+.lv-who label{flex:1 1 120px;display:flex;align-items:center;gap:10px;font:700 1.3rem var(--display);color:var(--pc);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.lv-who input{width:22px;height:22px;accent-color:var(--pc)}
+.bigbtn{font:700 1.35rem var(--display);letter-spacing:.03em;text-transform:uppercase;cursor:pointer;border:0;border-radius:14px;padding:18px;width:100%;
+  background:var(--pc,var(--accent));color:var(--surface)}
+.bigbtn[disabled]{opacity:.6}
+.lv-ex{display:flex;flex-direction:column;gap:14px}
+.lv-up{align-self:flex-start;font:700 1rem var(--display);text-transform:uppercase;letter-spacing:.06em;color:var(--surface);background:var(--pc);border-radius:999px;padding:4px 14px}
+.lv-target{font:700 1.3rem var(--display);color:var(--muted)}
+.lv-dots{display:flex;gap:8px;flex-wrap:wrap}
+.lv-dots span{min-width:44px;height:44px;padding:0 8px;border-radius:999px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.lv-dots span.now{border-color:var(--pc);color:var(--pc)}
+.lv-dots span.on{background:var(--pc);border-color:var(--pc);color:var(--surface)}
+.lv-hint{background:var(--chip);border-radius:10px;padding:10px 12px;font-size:.92rem}
+.stepper{display:grid;grid-template-columns:64px 1fr 64px;gap:8px;align-items:center}
+.stepper .eyebrow{grid-column:1/-1}
+.sbtn{height:64px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:700 2rem var(--body);cursor:pointer}
+.stepper input{height:64px;min-width:0;text-align:center;font:700 2.2rem var(--display);color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:14px;font-variant-numeric:tabular-nums}
+.stepper input:focus{outline:none;border-color:var(--pc)}
+.lv-how summary{cursor:pointer;color:var(--muted);font-size:.9rem}
+.lv-how p{margin-top:6px;color:var(--muted)}
+.lv-links{display:flex;justify-content:space-between;gap:8px}
+.lv-rest{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding-top:8px}
+.ring{width:min(70vw,260px);height:auto;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}
+.ring-bg{stroke:var(--chip)}
+.ring-fg{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:326.7}
+.lv-time{font:800 4.5rem var(--display);font-variant-numeric:tabular-nums;margin-top:calc(-1 * min(70vw,260px) / 2 - 3.2rem);margin-bottom:calc(min(70vw,260px) / 2 - 3.2rem);line-height:1}
+.lv-restbtns{display:flex;gap:10px}
+.lv-restbtns .btn{padding:12px 20px;font-size:1rem}
+.lv-quote{font:600 1.35rem/1.3 var(--display);color:var(--ink);text-align:center;padding:8px 6px;max-width:30ch;align-self:center}
+.lv-sum{background:var(--surface);border:1.5px solid var(--pc);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.lv-sum h3{color:var(--pc)}
+.lv-big{font:700 1.3rem var(--display);color:var(--good)}
+@media (prefers-reduced-motion:no-preference){.ring-fg{transition:stroke-dashoffset .25s linear}}
+
+/* toasts and confetti */
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:80;max-width:92vw;
+  background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 16px;font-size:.92rem;box-shadow:0 6px 24px rgba(0,0,0,.25);transition:opacity .5s}
+.toast.pr{background:var(--good);color:#fff;font-size:1.05rem}
+.toast.pr span{font-weight:700;margin-left:6px}
+.toast.warn{background:var(--accent);color:var(--accent-ink)}
+.toast.out{opacity:0}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;animation:fall 1.9s ease-in forwards}
+@keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
 </style>
 </head>
 <body>
@@ -141,7 +233,7 @@ p{margin:0}
   <header style="display:flex;flex-direction:column;gap:10px">
     <span class="eyebrow">3 days a week · Tue, Thu, Sat</span>
     <h1>Family Lift</h1>
-    <p class="lede">One muscle-building program for both of you, built on the trainer's main lifts. Same exercises, your own weights. Pick your name, weigh in once a week, and tap <b>+ Log weight</b> after each exercise so next time you know where to start.</p>
+    <p class="lede">One muscle-building program for both of you, built on the trainer's main lifts. Same exercises, your own weights. Pick your name and tap <b>Start workout</b> for a guided session with a rest timer, or log as you go with <b>+ Log weight</b>. Beat your own records to climb the scoreboard.</p>
   </header>
 
   <div class="bar">
@@ -157,6 +249,8 @@ p{margin:0}
   <section id="body"></section>
 
   <section id="day" style="display:flex;flex-direction:column;gap:12px"></section>
+
+  <section id="scores" style="display:flex;flex-direction:column;gap:12px"></section>
 
   <section id="progress" style="display:flex;flex-direction:column;gap:12px"></section>
 
@@ -201,6 +295,8 @@ p{margin:0}
     <p class="fine">Logged weights are saved to the family Google Sheet, so you both see the same numbers on any phone. The set circles are only a checklist on this phone. Dumbbells are logged as kg in each hand; for barbells, log the total the same way every time.</p>
   </section>
 </div>
+
+<div id="live" class="live" hidden role="dialog" aria-modal="true" aria-label="Live workout"></div>
 
 <script src="config.js"></script>
 <script>
@@ -267,7 +363,11 @@ const oneNum=e=>e.bw||e.t; // logged as a single count, no weight
 /* ---- shared logbook (Google Sheet via Apps Script) ---- */
 const API_URL=((window.FAMILY_LIFT_CONFIG||{}).apiUrl||"").trim();
 let pin=store.get("fl-pin",""), pinErr="";
-let logs=[], dbState="loading"; // noconfig | nopin | loading | ready | stale | error
+// Logs that couldn't reach the Sheet (no signal at the gym) wait in the queue and sync later.
+// The last logbook download is kept on the phone too, so the app works offline.
+let queue=store.get("fl-queue",[]);
+let logs=(pin?store.get("fl-cache",[]):[]).concat(queue).filter(l=>typeof l.w==="number"&&P[l.p]&&exFor(l.p,l.ex)).sort((a,b)=>b.ts-a.ts);
+let dbState="loading"; // noconfig | nopin | loading | ready | stale | error
 let openForm=null, openHist={}, formVals={}, saving=false, formErr="", armDelete=null, pending=false;
 
 async function api(action,extra){
@@ -279,7 +379,26 @@ async function api(action,extra){
   if(!j.ok)throw Object.assign(new Error(j.error||"error"),{code:j.error||"error"});
   return j;
 }
-function forgetPin(msg){pin="";store.set("fl-pin","");pinErr=msg||"";dbState="nopin";openForm=null}
+const keepCache=()=>store.set("fl-cache",logs.filter(x=>!x.pending));
+function addLocal(l){logs=[l].concat(logs.filter(x=>x.id!==l.id)).sort((a,b)=>b.ts-a.ts);if(!l.pending)keepCache()}
+async function saveEntry(entry){ // entry: {p,d,ex,exName,unit,w,reps}
+  try{const j=await api("add",{entry});addLocal(j.entry);return j.entry}
+  catch(err){
+    if(err.code==="wrong_pin"||err.code==="bad_weight"||err.code==="missing_fields")throw err;
+    const pend=Object.assign({},entry,{id:"pending-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),ts:Date.now(),pending:true});
+    queue.push(pend);store.set("fl-queue",queue);addLocal(pend);return pend;
+  }
+}
+async function flushQueue(){
+  if(!queue.length)return;
+  const left=[];
+  for(const q of queue){
+    try{const {id,ts,pending,...entry}=q;const j=await api("add",{entry});logs=logs.filter(l=>l.id!==q.id);addLocal(j.entry)}
+    catch(e){if(e.code==="wrong_pin")throw e;left.push(q)}
+  }
+  queue=left;store.set("fl-queue",queue);
+}
+function forgetPin(msg){pin="";store.set("fl-pin","");store.set("fl-cache",[]);logs=logs.filter(l=>l.pending);pinErr=msg||"";dbState="nopin";openForm=null}
 let loadSeq=0;
 async function loadLogs(){
   if(!API_URL){dbState="noconfig";safeRender();return}
@@ -287,9 +406,12 @@ async function loadLogs(){
   const seq=++loadSeq;
   if(dbState!=="ready"&&dbState!=="stale"){dbState="loading";safeRender()}
   try{
+    await flushQueue();
     const j=await api("list");
     if(seq!==loadSeq)return;
-    logs=(j.logs||[]).filter(l=>typeof l.w==="number"&&P[l.p]&&exFor(l.p,l.ex)).sort((a,b)=>b.ts-a.ts);
+    const fresh=(j.logs||[]).filter(l=>typeof l.w==="number"&&P[l.p]&&exFor(l.p,l.ex));
+    store.set("fl-cache",fresh);
+    logs=fresh.concat(queue).sort((a,b)=>b.ts-a.ts);
     dbState="ready";
   }catch(e){
     if(seq!==loadSeq)return;
@@ -321,8 +443,9 @@ document.addEventListener("focusout",()=>setTimeout(()=>{if(pending){const a=doc
 function statusLine(){
   if(dbState==="noconfig")return "Logbook not connected yet: add your Apps Script URL to config.js.";
   if(dbState==="loading")return "Loading logbook…";
-  if(dbState==="stale")return "Couldn't refresh the logbook. Showing the weights loaded earlier.";
+  if(dbState==="stale")return `Offline: showing the logbook saved on this phone.${queue.length?` ${queue.length} new log${queue.length>1?"s":""} will sync when you're back online.`:""}`;
   if(dbState==="error")return "Couldn't reach the logbook. Check your connection and tap Retry.";
+  if(queue.length)return `${queue.length} log${queue.length>1?"s":""} saved on this phone, waiting to sync.`;
   return "";
 }
 function statusHtml(){
@@ -333,7 +456,7 @@ function statusHtml(){
     </form>`;
   const st=statusLine();
   if(!st)return "";
-  return `<span class="status" style="flex-basis:100%">${esc(st)}${dbState==="error"||dbState==="stale"?` <button class="linkbtn" id="retry">Retry</button>`:""}</span>`;
+  return `<span class="status" style="flex-basis:100%">${esc(st)}${dbState==="error"||dbState==="stale"||queue.length?` <button class="linkbtn" id="retry">Retry</button>`:""}</span>`;
 }
 
 // Log button, form and history for one exercise (or body weight)
@@ -350,7 +473,7 @@ function logParts(e,list){
       <button class="btn" type="button" data-cancel="1">Cancel</button>
       ${formErr?`<span class="formmsg" role="alert">${esc(formErr)}</span>`:""}
     </form>`:"";
-  const hist=histOpen&&list.length?`<ul class="hist">${list.slice(0,8).map(l=>`<li><span class="dt">${fmtDate(l.ts)}</span><span class="wt">${esc(fmtW(l.w,e))}</span>${l.reps&&!oneNum(e)?`<span class="rp">${esc(l.reps)}</span>`:""}${canLog?`<button class="linkbtn" data-del="${l.id}">${armDelete===l.id?"Tap again to delete":"Delete"}</button>`:""}</li>`).join("")}</ul>`:"";
+  const hist=histOpen&&list.length?`<ul class="hist">${list.slice(0,8).map(l=>`<li><span class="dt">${fmtDate(l.ts)}</span><span class="wt">${esc(fmtW(l.w,e))}</span>${l.reps&&!oneNum(e)?`<span class="rp">${esc(l.reps)}</span>`:""}${canLog&&!l.pending?`<button class="linkbtn" data-del="${l.id}">${armDelete===l.id?"Tap again to delete":"Delete"}</button>`:""}</li>`).join("")}</ul>`:"";
   const gain=gainHtml(e,list);
   const what=e.body?"body weight":e.bw?"reps":e.t?"time":"weight";
   const logrow=(canLog&&!isOpen)||list.length||gain?`<div class="logrow">
@@ -391,9 +514,11 @@ function render(){
   document.getElementById("day").innerHTML=`
     <div class="dayhead"><div style="display:flex;flex-direction:column;gap:4px"><span class="eyebrow">${P[person]} · ${plan.len}</span><h2>${esc(D.title)}</h2></div>
       <span class="meta">${esc(D.sub)}</span></div>
+    <button class="startbtn" id="start" style="--pc:${pcVar[person]}">${LIVE.active()?`▶ Resume Day ${LIVE.day()} workout`:`▶ Start Day ${day} workout`}</button>
     <div class="block"><div class="lbl"><span class="eyebrow">Warm-up · 5–8 min</span></div><div class="ex"><p class="cue" style="color:var(--ink)">${esc(D.warm)}</p></div></div>
     <div class="block" style="--pc:${pcVar[person]}"><div class="lbl"><span class="eyebrow">Strength · in this order</span><button class="linkbtn" id="reset">Clear ticks</button></div>${rows}</div>
     <div class="block"><div class="lbl"><span class="eyebrow">Cool-down stretch · 5 min</span></div><div class="ex"><p class="cue" style="color:var(--ink)">${esc(D.cool||STRETCH)}</p></div></div>`;
+  GAME.render();
   renderProgress();
   wire();
 }
@@ -417,6 +542,7 @@ function wire(){
   const pf=document.getElementById("pinform");
   if(pf)pf.onsubmit=ev=>{ev.preventDefault();pin=pf.pin.value.trim();if(!pin)return;store.set("fl-pin",pin);pinErr="";dbState="loading";render();loadLogs()};
   const rt=document.getElementById("retry"); if(rt)rt.onclick=()=>loadLogs();
+  document.getElementById("start").onclick=()=>LIVE.active()?LIVE.resume():LIVE.open(day);
   document.querySelectorAll(".sets button").forEach(b=>b.onclick=()=>{const k=b.dataset.k;done[k]=!done[k];if(!done[k])delete done[k];store.set("fl-done",done);b.setAttribute("aria-pressed",!!done[k])});
   document.getElementById("reset").onclick=()=>{Object.keys(done).forEach(k=>{if(k.startsWith(`${person}-${day}-`))delete done[k]});store.set("fl-done",done);render()};
   document.querySelectorAll("[data-log]").forEach(b=>b.onclick=()=>{openForm=b.dataset.log;formErr="";delete formVals[openForm];render();const f=document.querySelector(`form[data-form="${openForm}"] input`);if(f)f.focus()});
@@ -425,7 +551,7 @@ function wire(){
     const id=b.dataset.del;
     if(armDelete!==id){armDelete=id;render();return}
     armDelete=null;
-    try{await api("delete",{id});logs=logs.filter(l=>l.id!==id)}
+    try{await api("delete",{id});logs=logs.filter(l=>l.id!==id);keepCache()}
     catch(e){if(e.code==="wrong_pin")forgetPin("Enter the family PIN again.");else{dbState="stale"}}
     render();
   });
@@ -442,9 +568,9 @@ function wire(){
       if(!oneNum(e)&&!e.body&&f.r.value.trim())doc.reps=f.r.value.trim().slice(0,40);
       saving=true;formErr="";render();
       try{
-        const j=await api("add",{entry:Object.assign({},doc,{exName:e.n,unit:e.u})});
-        logs=[j.entry].concat(logs.filter(l=>l.id!==j.entry.id));
+        const saved=await saveEntry(Object.assign({},doc,{exName:e.n,unit:e.u}));
         openForm=null;delete formVals[exId];
+        if(GAME.isPR(saved))setTimeout(()=>{const t=document.createElement("div");t.className="toast pr";t.setAttribute("role","status");t.innerHTML=`<b>New PR!</b> ${esc(e.n)} <span>+50 XP</span>`;document.body.appendChild(t);setTimeout(()=>t.remove(),3000)},50);
       }catch(err){
         const c=err&&err.code;
         if(c==="wrong_pin"){forgetPin("Enter the family PIN again.");formErr=""}
@@ -455,8 +581,13 @@ function wire(){
     };
   });
 }
+</script>
+<script src="js/game.js"></script>
+<script src="js/live.js"></script>
+<script>
 render();
 loadLogs();
+LIVE.resume();
 </script>
 </body>
 </html>
