@@ -2,7 +2,7 @@
 
 A 3-day gym plan for Pyae and Moe, with a shared log of lifting weights and body weight that lives in a Google Sheet.
 
-- **Pyae and Moe** run the same 3-day muscle-building program (full body each day, built on the trainer's main lifts), each with their own start weights, in kg.
+- **Pyae and Moe** run the same 3-day muscle-building program (full body each day, built on the trainer's plan and done on machines and cables for lower injury risk), each with their own start weights, in kg.
 - Both can log body weight; it shows at the top of the app with the change since the first weigh-in.
 - **Live mode:** tap **Start workout** for a guided session: warm-up, every set with weight and reps, a rest timer (sound and vibration), a quote while you rest, a suggested weight from last time, and a summary at the end. Pick both of you to alternate turns on one phone.
 - **Scoreboard:** points, levels and badges for showing up and beating your *own* records (estimated 1-rep max, so more reps at the same weight counts). The head-to-head compares progress, like strength gain in % and streaks, never raw kilos.

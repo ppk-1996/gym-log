@@ -234,7 +234,7 @@ body.live-on{overflow:hidden}
   <header style="display:flex;flex-direction:column;gap:10px">
     <span class="eyebrow">3 days a week · Tue, Thu, Sat</span>
     <h1>Family Lift</h1>
-    <p class="lede">One muscle-building program for both of you, built on the trainer's main lifts. Same exercises, your own weights. Pick your name and tap <b>Start workout</b> for a guided session with a rest timer, or log as you go with <b>+ Log weight</b>. Beat your own records to climb the scoreboard.</p>
+    <p class="lede">One muscle-building program for both of you, built on the trainer's plan and done on machines and cables. Same exercises, your own weights. Pick your name and tap <b>Start workout</b> for a guided session with a rest timer, or log as you go with <b>+ Log weight</b>. Beat your own records to climb the scoreboard.</p>
   </header>
 
   <div class="bar">
@@ -261,8 +261,8 @@ body.live-on{overflow:hidden}
       <div class="note">
         <h3>Picking the weight</h3>
         <ul>
-          <li>Pyae's "start" loads come from the trainer's progress sheet (Oct 2025) where the exercise was in it; the rest are guesses. Weeks 1–3 back are a reset: build up rather than jumping straight to old weights.</li>
-          <li>Moe's "start" loads are <span class="k">first-day guesses</span>. Learn the barbell lifts with the empty bar; if it's too heavy for bench or squat, use dumbbells or a goblet squat for a few weeks.</li>
+          <li>The plan uses <span class="k">machines and cables</span>: they guide the path, so it's safer to push close to failure. Each machine brand weighs differently, so the "start" loads are <span class="k">first-day guesses</span> for both of you. Start light, then use the number that fits.</li>
+          <li>Log the number on the weight stack (or the plates you added on a plate-loaded machine). For the Smith machine, log only the plates you added and use the same machine each time.</li>
           <li>Right weight: you finish the set and could have done about 2 more reps with clean form.</li>
           <li>Once you log a weight, the plan shows your last weight instead of the guess.</li>
         </ul>
@@ -270,10 +270,10 @@ body.live-on{overflow:hidden}
       <div class="note">
         <h3>Getting stronger</h3>
         <ul>
-          <li>When you hit the <span class="k">top of the rep range on every set</span>, go up next time by the smallest step you can: about 1–2.5 kg for upper body and arms, 5 kg for legs and hips. Your reps drop back down, then you climb again.</li>
+          <li>When you hit the <span class="k">top of the rep range on every set</span>, go up next time by the smallest step the machine allows: usually one plate on the stack (2.5–5 kg), or 5–10 kg on the leg press. Your reps drop back down, then you climb again.</li>
           <li>Log reps too when you miss the target (e.g. "8, 7, 6") so you know to repeat the weight.</li>
           <li>Plank: log your best hold in seconds.</li>
-          <li><span class="k">Effort</span> is on a 1–10 scale: 10 means you couldn't do one more rep, 7–8 means about 2–3 left, 8–9 means 1–2 left. Big lifts stay around 7–8; arms, shoulders and machines go to 8–9.</li>
+          <li><span class="k">Effort</span> is on a 1–10 scale: 10 means you couldn't do one more rep, 7–8 means about 2–3 left, 8–9 means 1–2 left. Smith machine lifts stay around 7–8; other machines go to 8, and small arm and shoulder exercises to 8–9.</li>
         </ul>
       </div>
       <div class="note">
@@ -293,7 +293,7 @@ body.live-on{overflow:hidden}
         </ul>
       </div>
     </div>
-    <p class="fine">Logged weights are saved to the family Google Sheet, so you both see the same numbers on any phone. The set circles are only a checklist on this phone. Dumbbells are logged as kg in each hand; for barbells, log the total the same way every time.</p>
+    <p class="fine">Logged weights are saved to the family Google Sheet, so you both see the same numbers on any phone. The set circles are only a checklist on this phone. Log each machine the same way every time; if you switch to a different brand, expect the numbers to change.</p>
   </section>
 </div>
 
@@ -311,32 +311,33 @@ const WARM_TRAINER_LEGS = "3 min on a cardio machine. Then leg swings ×12 each 
 // bw = log reps only; t = log seconds only. An id used on two days shares one log (e.g. lateral raise).
 // Ids are new so logs from older plans never show up here.
 const PROGRAM = {
- "1":{short:"Deadlift + Bench", title:"Day 1: Deadlift + Bench", sub:"Full body: hinge, chest, back, side delts, arms, core", warm:WARM_TRAINER, cool:STRETCH, ex:[
-  {id:"b_deadlift",n:"Barbell deadlift",s:3,r:"6",rest:"2–3 min",i:"7–8",u:"kg",l:{me:"30 kg",wife:"20 kg (empty bar)"},c:"Grip tight, no straps. Bar over mid-foot, flat back, push the floor away. Stand tall at the top without leaning back."},
-  {id:"b_bench",n:"Barbell bench press",s:3,r:"6–8",rest:"2–3 min",i:"7–8",u:"kg",l:{me:"25 kg",wife:"20 kg (empty bar)"},c:"Shoulder blades pinched, feet planted. Lower to mid-chest and press up. Use a spotter or the safety arms once it gets heavy."},
-  {id:"b_dbrow",n:"Dumbbell single-arm row",s:3,r:"8–10 each",rest:"2 min",i:"7–8",u:"kg",l:{me:"12.5 kg",wife:"6–8 kg"},c:"Hand and knee on a bench, flat back. Pull the dumbbell to your hip, lower all the way down."},
-  {id:"b_lateral",n:"Dumbbell lateral raise",s:3,r:"12–15",rest:"60 s",i:"8–9",u:"kg each hand",l:{me:"4 kg each hand",wife:"2 kg each hand"},c:"Slight bend in the elbows, raise out to the sides until arms are level with your shoulders. Lead with the elbows, no swinging."},
-  {id:"b_hammer",n:"Dumbbell hammer curl",s:2,r:"10–12",rest:"60 s",i:"8–9",u:"kg each hand",l:{me:"7 kg each hand",wife:"4 kg each hand"},c:"Palms facing each other, elbows pinned to your sides. Lower slowly."},
+ "1":{short:"Hinge + Chest", title:"Day 1: Hinge + Chest", sub:"Full body: hamstrings and glutes, chest, back, side delts, arms, calves, core", warm:WARM_TRAINER, cool:STRETCH, ex:[
+  {id:"mc_smithrdl",n:"Smith machine Romanian deadlift",s:3,r:"8",rest:"2–3 min",i:"7–8",u:"kg plates on the bar",l:{me:"20 kg on the bar",wife:"Bar only (log 0), then 5 kg"},c:"Feet under the bar, soft knees. Unhook, push your hips back and slide the bar down your thighs until you feel a hamstring stretch (about mid-shin), flat back. Squeeze the glutes to stand. Log only the plates you added."},
+  {id:"mc_chestpress",n:"Chest press machine",s:3,r:"8–10",rest:"2 min",i:"8",u:"kg",l:{me:"30–35 kg",wife:"15–20 kg"},c:"Seat so the handles line up with mid-chest. Shoulder blades back against the pad, press out, return slowly until you feel a chest stretch."},
+  {id:"mc_row",n:"Chest-supported row machine",s:3,r:"8–10",rest:"2 min",i:"8",u:"kg",l:{me:"30 kg",wife:"15–20 kg"},c:"Chest on the pad, arms fully reaching. Pull elbows back past your body, squeeze the shoulder blades, lower slowly."},
+  {id:"mc_lateral",n:"Lateral raise machine",s:3,r:"12–15",rest:"60 s",i:"8–9",u:"kg",l:{me:"10–15 kg",wife:"5–10 kg"},c:"Shoulders lined up with the machine pivots. Raise with the elbows until arms are level with your shoulders, lower slowly."},
+  {id:"mc_preacher",n:"Preacher curl machine",s:2,r:"10–12",rest:"60 s",i:"8–9",u:"kg",l:{me:"15–20 kg",wife:"8–12 kg"},c:"Armpits snug on the pad, elbows lined up with the pivot. Curl up, lower all the way down slowly."},
   {id:"b_pushdown",n:"Cable triceps pushdown",s:2,r:"10–12",rest:"60 s",i:"8–9",u:"kg",l:{me:"15–20 kg",wife:"8–12 kg"},c:"Elbows pinned to your sides; only the forearms move. Squeeze at the bottom."},
+  {id:"mc_seatcalf",n:"Seated calf raise machine",s:2,r:"12–15",rest:"60 s",i:"8–9",u:"kg",l:{me:"20–30 kg",wife:"15–20 kg"},c:"Pad snug on the thighs. Full stretch at the bottom, pause one second at the top."},
   {id:"b_plank",n:"Plank",s:3,r:"30–60 s",rest:"60 s",u:"s",t:true,l:{me:"30 s",wife:"20–30 s"},c:"Elbows under shoulders, glutes squeezed, ribs down. End the set when your hips start to sag."}
  ]},
- "2":{short:"Squat + Pull", title:"Day 2: Squat + Pull", sub:"Full body: quads, back, upper chest, hamstrings, rear delts, calves", warm:WARM_TRAINER_LEGS, cool:STRETCH, ex:[
-  {id:"b_squat",n:"Barbell back squat",s:3,r:"6–8",rest:"2–3 min",i:"7–8",u:"kg",l:{me:"30 kg",wife:"20 kg (empty bar)"},c:"Bar on the upper back, brace your core, sit down between your heels until thighs are about parallel. Knees follow the toes."},
+ "2":{short:"Legs + Pull", title:"Day 2: Legs + Pull", sub:"Full body: quads, back, upper chest, hamstrings, rear delts, calves", warm:WARM_TRAINER_LEGS, cool:STRETCH, ex:[
+  {id:"mc_legpress",n:"Leg press",s:3,r:"8–10",rest:"2–3 min",i:"8",u:"kg",l:{me:"60–80 kg",wife:"40–60 kg"},c:"Feet shoulder-width, mid-platform. Lower until knees are about 90° without your lower back lifting off the pad. Press through the whole foot; don't lock the knees."},
   {id:"b_pulldown",n:"Cable lat pulldown",s:3,r:"8–10",rest:"90 s",i:"8",u:"kg",l:{me:"29.6 kg",wife:"20–25 kg"},c:"Hands just wider than shoulders. Pull to the upper chest, chest up, no leaning way back."},
-  {id:"b_incline",n:"Dumbbell incline bench press",s:3,r:"8–10",rest:"90 s",i:"8",u:"kg each hand",l:{me:"7 kg each hand",wife:"4 kg each hand"},c:"Bench at about 30°. Elbows about 45° from your body, press up over the upper chest."},
+  {id:"mc_incline",n:"Incline chest press machine",s:3,r:"8–10",rest:"90 s",i:"8",u:"kg",l:{me:"25–30 kg",wife:"10–15 kg"},c:"Seat so the handles start at upper-chest height. Press up and out, return slowly for a stretch."},
   {id:"b_legcurl",n:"Leg curl",s:3,r:"10–12",rest:"90 s",i:"8–9",u:"kg",l:{me:"16.3 kg",wife:"10–15 kg"},c:"Hips pressed into the pad. Curl up smoothly, lower under control."},
   {id:"b_revfly",n:"Machine reverse fly",s:2,r:"12–15",rest:"60 s",i:"8–9",u:"kg",l:{me:"11.3 kg",wife:"5–8 kg"},c:"Face the pad, arms nearly straight. Sweep back until hands line up with shoulders, squeeze the shoulder blades."},
-  {id:"b_calf",n:"Standing calf raise",s:3,r:"12–15",rest:"60 s",i:"8–9",u:"kg",l:{me:"20–30 kg",wife:"15–20 kg"},c:"Full stretch at the bottom, pause one second at the top."},
+  {id:"b_calf",n:"Standing calf raise machine",s:3,r:"12–15",rest:"60 s",i:"8–9",u:"kg",l:{me:"20–30 kg",wife:"15–20 kg"},c:"Full stretch at the bottom, pause one second at the top."},
   {id:"b_legext",n:"Leg extension",s:2,r:"12–15",rest:"60 s",i:"8–9",u:"kg",l:{me:"20 kg",wife:"10–15 kg"},c:"Knee lined up with the machine pivot. Squeeze at the top, lower slowly."}
  ]},
  "3":{short:"Glutes + Shoulders", title:"Day 3: Glutes + Shoulders", sub:"Full body: glutes, shoulders, back, legs, chest, arms, core", warm:WARM_TRAINER, cool:STRETCH, ex:[
-  {id:"b_hipthrust",n:"Barbell hip thrust (with pause)",s:3,r:"8",rest:"2–3 min",i:"7–8",u:"kg",l:{me:"35–40 kg",wife:"20–30 kg"},c:"Tempo 1-1-1: 1 s up, hold 1 s at the top with glutes squeezed, 1 s down. Upper back on a bench, chin tucked, drive through the heels."},
-  {id:"b_ohp",n:"Dumbbell seated shoulder press",s:3,r:"8–10",rest:"2 min",i:"7–8",u:"kg each hand",l:{me:"7 kg each hand",wife:"3 kg each hand"},c:"Back against the pad, ribs down. Press overhead, stop just short of locking the elbows."},
+  {id:"mc_hipthrust",n:"Hip thrust machine (with pause)",s:3,r:"8–10",rest:"2 min",i:"8",u:"kg",l:{me:"40–50 kg",wife:"25–35 kg"},c:"Tempo 1-1-1: 1 s up, hold 1 s at the top with glutes squeezed, 1 s down. Belt across the hips, chin tucked, drive through the heels."},
+  {id:"mc_shoulder",n:"Shoulder press machine",s:3,r:"8–10",rest:"2 min",i:"8",u:"kg",l:{me:"20–25 kg",wife:"10–15 kg"},c:"Seat so the handles start at shoulder height. Back on the pad, ribs down. Press up, stop just short of locking the elbows."},
   {id:"b_cablerow",n:"Seated cable row",s:3,r:"10–12",rest:"90 s",i:"8",u:"kg",l:{me:"30–35 kg",wife:"15–20 kg"},c:"Sit tall, pull the handle to your belly button, squeeze the shoulder blades together. Don't rock."},
-  {id:"b_split",n:"Dumbbell split squat",s:3,r:"8 each",rest:"2 min",i:"7–8",u:"kg each hand",l:{me:"5 kg each hand",wife:"Bodyweight (log 0), then 2 kg each hand"},c:"A dumbbell in each hand, long stance, drop the back knee straight down. Hold a rack with one hand if balance is the limit."},
-  {id:"b_fly",n:"Dumbbell flyes",s:2,r:"12–15",rest:"60 s",i:"8–9",u:"kg each hand",l:{me:"3 kg each hand",wife:"2 kg each hand"},c:"Slight bend in the elbows. Open wide until you feel a chest stretch, then squeeze back together."},
-  {id:"b_lateral",n:"Dumbbell lateral raise",s:2,r:"15",rest:"60 s",i:"8–9",u:"kg each hand",l:{me:"4 kg each hand",wife:"2 kg each hand"},c:"Same as Day 1. Shares the Day 1 log, so you see your last weight from either day."},
-  {id:"b_ohtri",n:"Overhead triceps extension (cable or dumbbell)",s:2,r:"10–12",rest:"60 s",i:"8–9",u:"kg",l:{me:"10–12 kg",wife:"4–6 kg"},c:"Elbows point forward and stay still. Lower behind your head for a deep stretch, then straighten the arms."},
+  {id:"mc_smithsplit",n:"Smith machine split squat",s:3,r:"8 each",rest:"2 min",i:"7–8",u:"kg plates on the bar",l:{me:"Bar only (log 0), then 5 kg",wife:"Bar only (log 0)"},c:"Bar on the upper back, long stance. Drop the back knee straight down, front shin stays fairly upright. The machine handles the balance. Log only the plates you added."},
+  {id:"mc_pecdeck",n:"Pec deck",s:2,r:"12–15",rest:"60 s",i:"8–9",u:"kg",l:{me:"20–25 kg",wife:"10–15 kg"},c:"Handles at chest height, slight bend in the elbows. Open until you feel a chest stretch, squeeze together in front."},
+  {id:"mc_cablecurl",n:"Cable biceps curl",s:2,r:"10–12",rest:"60 s",i:"8–9",u:"kg",l:{me:"10–15 kg",wife:"5–8 kg"},c:"Straight bar on a low pulley. Elbows pinned to your sides, curl up, lower slowly."},
+  {id:"b_ohtri",n:"Cable overhead triceps extension",s:2,r:"10–12",rest:"60 s",i:"8–9",u:"kg",l:{me:"10–12 kg",wife:"4–6 kg"},c:"Rope on a high pulley, face away. Elbows point forward and stay still. Lower behind your head for a deep stretch, then straighten the arms."},
   {id:"b_woodchop",n:"Cable kneeling woodchop",s:2,r:"12 each side",rest:"60 s",i:"7",u:"kg",l:{me:"18 kg",wife:"8–12 kg"},c:"Kneel side-on to the cable. Pull from high to low across your body by turning your torso; arms stay long."}
  ]}
 };
